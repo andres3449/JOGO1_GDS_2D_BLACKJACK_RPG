@@ -1,0 +1,46 @@
+# Blackjack RPG
+
+RPG 2D por turnos hecho en Godot: el daño de cada ataque depende de una mano de blackjack. Cerca de 21 pega más; si te pasas, fallas.
+
+## Cómo abrirlo
+
+1. Instala **Godot 4.8** (versión estándar, no .NET). En Windows: `winget install GodotEngine.GodotEngine`
+2. Clona el repo:
+   ```
+   git clone https://github.com/andres3449/JOGO1_GDS_2D_BLACKJACK_RPG.git
+   ```
+3. En Godot: **Importar** → elige `project.godot` → **F5** para jugar.
+
+Usen todos la misma versión de Godot: abrir el proyecto con otra puede modificar archivos.
+
+## Dónde está cada cosa
+
+| Para cambiar | Archivo |
+|---|---|
+| Daño según la mano | `scripts/combat/damage.gd` |
+| Enemigos, vida, fondos, música | `scripts/data/enemies.gd` |
+| Costo de hechizos y lista de mejoras | `scripts/data/spells.gd` |
+| Turnos, efecto de hechizos y mejoras | `scripts/combat/battle.gd` |
+| Cartas y suma de la mano | `scripts/cards/` |
+| Pantalla, botones, sonido | `scripts/ui/battle_ui.gd` |
+
+## Trabajar a la par
+
+1. `git pull` en `main` antes de empezar.
+2. Una rama por tarea: `git switch -c mapa`
+3. Commit, `git push -u origin mapa` y Pull Request en GitHub.
+
+- Eviten editar a la vez la misma escena (`.tscn`): sus conflictos son difíciles de resolver.
+- Suban también los archivos `.import` y `.uid`; Godot los necesita. La carpeta `.godot/` no se sube.
+
+## Pruebas
+
+Reglas y simulación de balance (`godot` es el ejecutable de Godot):
+
+```
+godot --headless --path . -s tests/test_rules.gd
+```
+
+## Recursos
+
+Todos CC0. Fuentes en [CREDITS.md](CREDITS.md).

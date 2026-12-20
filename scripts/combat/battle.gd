@@ -16,7 +16,7 @@ const NATURAL_GOLD := Vector2i(10, 25)
 var hero := GameState.hero
 var enemy: Combatant
 var deck := Deck.new()
-var pause := 0.6  ## Segundos entre acciones. Más bajo = combate más rápido.
+var pause: float = Settings.pause()  ## Segundos entre acciones (Opciones → velocidad del combate)
 var hero_hand: Hand
 var foe_hand: Hand
 var face_down := 0   ## Cartas del monstruo todavía boca abajo

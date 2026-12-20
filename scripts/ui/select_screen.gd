@@ -38,6 +38,7 @@ func _ready() -> void:
 	stream.loop = true
 	music.stream = stream
 	music.volume_db = -12
+	music.bus = "Music"
 	add_child(music)
 	music.play()
 	fade = ColorRect.new()

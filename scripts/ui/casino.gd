@@ -63,6 +63,7 @@ func _ready() -> void:
 	for id in ["cardPlace1", "chipsCollide1", "dieThrow1"]:
 		var p := AudioStreamPlayer.new()
 		p.stream = load("res://assets/audio/%s.ogg" % id)
+		p.bus = "SFX"
 		add_child(p)
 		sfx[id] = p
 	_show_bets()

@@ -28,8 +28,11 @@ Usen todos la misma versión de Godot: abrir el proyecto con otra puede modifica
 | Efectos de pantalla (temblor, destellos, cámara lenta) | `scripts/ui/battle_ui.gd` (`shake`, `flash`, `burst`) |
 | Reglas propias de cada monstruo y monedas que deja | `scripts/data/enemies.gd` |
 | Choque (x1.5 / x0.5) y cálculo del daño | `scripts/combat/damage.gd` |
+| Pantalla de inicio (título del juego, menú, opciones) | `scripts/ui/title_screen.gd` |
+| Instrucciones (diapositivas) | `scripts/ui/instructions.gd` (`SLIDES`) |
+| Opciones guardadas: volumen, pantalla completa, velocidad | `scripts/settings.gd` |
 | Pantalla para elegir personaje | `scripts/ui/select_screen.gd` |
-| Dibujo de personajes, monstruos nuevos, cofre e íconos (se generan con Godot) | `tools/hero_sprites.gd` |
+| Dibujo de personajes, monstruos nuevos, cofre, íconos y el ícono del juego (se generan con Godot) | `tools/hero_sprites.gd` |
 | Mapa, personajes, diálogos y posición de enemigos | `scripts/data/world_map.gd` |
 | Dibujo del terreno | `scripts/world/terrain.gd` |
 | Caminar, entrar en combate | `scripts/world/` |

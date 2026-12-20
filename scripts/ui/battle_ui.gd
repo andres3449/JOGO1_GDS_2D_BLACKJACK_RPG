@@ -223,10 +223,12 @@ func _make_peek() -> void:
 func _make_audio() -> void:
 	music = AudioStreamPlayer.new()
 	music.volume_db = -12
+	music.bus = "Music"
 	add_child(music)
 	for id in ["cardPlace1", "cardSlide1", "chipsCollide1", "dieThrow1"]:
 		var p := AudioStreamPlayer.new()
 		p.stream = load("res://assets/audio/%s.ogg" % id)
+		p.bus = "SFX"
 		add_child(p)
 		sfx[id] = p
 
@@ -290,6 +292,8 @@ func refresh(hero: Combatant, enemy: Combatant, hand: Hand, used: Dictionary, bu
 			preview.text += "\nSi pides: %d%% de pasarte" % roundi(bust_chance * 100)
 		if can_double:
 			preview.text += "\nDoblar: 1 carta y todo x2 (su golpe también si pierdes)"
+		if not Settings.hints:  # Opciones → ayudas en combate
+			preview.text = ""
 
 func _fill_info(info: Dictionary, who: Combatant) -> void:
 	info.name.text = "%s   ATQ %d" % [who.name, who.attack]

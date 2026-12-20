@@ -70,9 +70,11 @@ func _ready() -> void:
 	stream.loop = true
 	music.stream = stream
 	music.volume_db = -10
+	music.bus = "Music"
 	add_child(music)
 	music.play(GameState.music_position)
 	sfx = AudioStreamPlayer.new()
+	sfx.bus = "SFX"
 	add_child(sfx)
 
 ## Signo sobre un aldeano: "!" tiene misión, "?" ya la cumpliste.

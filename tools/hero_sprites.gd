@@ -33,6 +33,7 @@ func _init() -> void:
 	_battle_sheet("Skeleton", _skeleton, false)
 	_battle_sheet("Ogre", _ogre, true)
 	_battle_sheet("Mimic", _mimic, false)
+	_app_icon()
 	print("Sprites listos")
 	quit()
 
@@ -1192,3 +1193,59 @@ func _mimic(anim: String, i: int) -> void:
 		rect(39, top - 1, 3, 3, TONGUE)
 		if anim == "attack" and i == 2:
 			rect(41, top - 2, 5, 3, TONGUE)
+
+# --- Ícono del juego (assets/icon.png y assets/icon.ico para Windows) ---
+
+func _app_icon() -> void:
+	_new_frame(32)
+	var felt := Color("1f6b3a")
+	var rim := Color("d9a441")
+	rect(2, 1, 28, 30, rim)
+	rect(1, 2, 30, 28, rim)
+	rect(3, 2, 26, 28, felt)
+	rect(2, 3, 28, 26, felt)
+	oval(16, 16, 10, 10, Color("267d45"))
+	# Carta: As de picas, un poco a la izquierda
+	rect(7, 7, 15, 20, Color(0, 0, 0, 0.35))
+	rect(6, 5, 15, 20, WHITE)
+	rect(6, 5, 15, 1, Color("e6e6ee"))
+	var ink := Color("1b1420")
+	oval(11.5, 14, 2.5, 2.5, ink)
+	oval(15.5, 14, 2.5, 2.5, ink)
+	tri(Vector2(9, 13), Vector2(18, 13), Vector2(13.5, 8), ink)
+	rect(13, 15, 2, 4, ink)
+	rect(11, 18, 6, 1, ink)
+	for px in [Vector2i(8, 6), Vector2i(7, 7), Vector2i(9, 7), Vector2i(7, 8), Vector2i(8, 8), Vector2i(9, 8), Vector2i(7, 9), Vector2i(9, 9)]:
+		p(px.x, px.y, ink)  # La "A" del As
+	# Espada cruzada
+	line(Vector2i(27, 3), Vector2i(14, 20), STEEL, 2)
+	line(Vector2i(27, 3), Vector2i(17, 16), WHITE)
+	line(Vector2i(11, 18), Vector2i(17, 23), rim, 2)
+	line(Vector2i(13, 21), Vector2i(9, 26), Color("7c5029"), 2)
+	rect(7, 26, 3, 3, rim)
+	_outline()
+	var big := cur.duplicate()
+	big.resize(256, 256, Image.INTERPOLATE_NEAREST)
+	big.save_png(ProjectSettings.globalize_path("res://assets/icon.png"))
+	var small := cur.duplicate()
+	small.resize(48, 48, Image.INTERPOLATE_NEAREST)
+	var sizes := [big.save_png_to_buffer(), small.save_png_to_buffer()]
+	var f := FileAccess.open(ProjectSettings.globalize_path("res://assets/icon.ico"), FileAccess.WRITE)
+	f.store_16(0)
+	f.store_16(1)
+	f.store_16(sizes.size())
+	var offset := 6 + 16 * sizes.size()
+	for i in sizes.size():
+		var side := 0 if i == 0 else 48  # 0 = 256 en el formato .ico
+		f.store_8(side)
+		f.store_8(side)
+		f.store_8(0)
+		f.store_8(0)
+		f.store_16(1)
+		f.store_16(32)
+		f.store_32(sizes[i].size())
+		f.store_32(offset)
+		offset += sizes[i].size()
+	for data in sizes:
+		f.store_buffer(data)
+	f.close()

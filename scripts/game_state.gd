@@ -12,7 +12,7 @@ static var player_cell := WorldMap.START
 static var music_position := 0.0       ## Para retomar la música del mapa
 
 static func _new_hero() -> Combatant:
-	return Combatant.new("Gunnar", 100, 14)
+	return Combatant.new(Enemies.HERO.name, 100, 14)
 
 static func new_game() -> void:
 	hero = _new_hero()

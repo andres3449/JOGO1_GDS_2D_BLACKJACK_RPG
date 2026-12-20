@@ -48,4 +48,4 @@ godot --headless --path . -s tests/test_world.gd
 
 ## Recursos
 
-Todos CC0. Fuentes en [CREDITS.md](CREDITS.md).
+Todos CC0, salvo el sprite del protagonista. Fuentes en [CREDITS.md](CREDITS.md).

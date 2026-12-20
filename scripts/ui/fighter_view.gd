@@ -10,7 +10,7 @@ func setup(data: Dictionary, feet: Vector2) -> void:
 	for anim in data.anims:
 		var a: Array = data.anims[anim]
 		frames.add_animation(anim)
-		frames.set_animation_speed(anim, 6.0)
+		frames.set_animation_speed(anim, data.get("fps", 6.0))
 		frames.set_animation_loop(anim, anim == "stand")
 		for i in a[4]:
 			var tex := AtlasTexture.new()

@@ -19,6 +19,7 @@ func _ready() -> void:
 	player.z_index = 1  # Que el Dragón no lo tape
 	actors.add_child(player)
 	player.place(GameState.player_cell)
+	player.scale = Vector2.ONE * Player.MAP_SCALE
 	player.bumped.connect(_on_bumped)
 	for f in WorldMap.FOES:
 		if not GameState.defeated.has(f.foe):

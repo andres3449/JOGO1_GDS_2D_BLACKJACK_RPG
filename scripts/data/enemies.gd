@@ -4,8 +4,8 @@ extends RefCounted
 ## Animación: [x, y, ancho, alto, cuadros] dentro de la imagen.
 
 const HERO := {
-	"name": "Gunnar", "sprite": "Gunnar", "scale": 4.0, "flip": true,
-	"anims": {"stand": [0, 0, 45, 40, 4], "attack": [0, 120, 45, 40, 3], "dead": [180, 40, 45, 40, 1]},
+	"name": "Cabezón", "sprite": "Cabezon", "scale": 2.0, "fps": 7.7,
+	"anims": {"stand": [0, 0, 43, 100, 8]},
 }
 
 const LIST := [

@@ -40,4 +40,11 @@ const LIST := {
 		"sprite": "Tung", "scale": 4.0, "anims": ANIMS, "fps": FPS,
 		"world": "res://assets/world/Tung.png",
 	},
+	"cabezon": {  # Creado por Andrés. Sin "world": en el mapa usa su sprite en chiquito.
+		"name": "Cabezón", "title": "El Protagonista",
+		"hp": 100, "attack": 14, "max_mp": 10, "mp": 6, "mp_regen": 2, "potions": 2,
+		"ability": "Sin trucos: el más equilibrado. Ideal para aprender a jugar.",
+		"sprite": "Cabezon", "scale": 2.0, "fps": 7.7,
+		"anims": {"stand": [0, 0, 43, 100, 8]},
+	},
 }

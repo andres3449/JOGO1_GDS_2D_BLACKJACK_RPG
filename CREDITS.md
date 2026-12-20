@@ -1,4 +1,5 @@
-# Créditos de recursos (todos CC0)
+# Créditos de recursos (CC0, salvo el protagonista)
+- Cabezón (`assets/sprites/Cabezon.png`): propio del proyecto, no es CC0
 - Cartas y efectos de sonido: Boardgame Pack v2, Kenney — https://opengameart.org/content/boardgame-pack
 - Personajes: Main Art from Monster RPG 2 — https://opengameart.org/content/main-art-from-monster-rpg-2
 - Fondos: https://opengameart.org/content/backgrounds-3

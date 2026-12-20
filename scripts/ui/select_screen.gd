@@ -2,11 +2,13 @@ extends Control
 ## Pantalla de inicio: elegir personaje. Los personajes están en scripts/data/heroes.gd.
 ## Pasa el mouse sobre uno para verlo atacar.
 
-const CARD_SIZE := Vector2(370, 560)
-const GAP := 30.0
+const MAX_CARD_WIDTH := 370.0
+const CARD_HEIGHT := 560.0
+const GAP := 24.0
 const GOLD := Color(1, 0.84, 0.4)
 
 var fade: ColorRect
+var card_size := Vector2(MAX_CARD_WIDTH, CARD_HEIGHT)
 
 func _ready() -> void:
 	var bg := TextureRect.new()
@@ -21,10 +23,13 @@ func _ready() -> void:
 	add_child(shade)
 	_label(self, "Elige tu personaje", Rect2(0, 28, 1280, 60), 48)
 	var ids := Heroes.LIST.keys()
-	var total := ids.size() * CARD_SIZE.x + (ids.size() - 1) * GAP
+	# Las tarjetas se achican para que entren todos los personajes.
+	var width := minf(MAX_CARD_WIDTH, (1280 - 40 - (ids.size() - 1) * GAP) / ids.size())
+	card_size = Vector2(width, CARD_HEIGHT)
+	var total := ids.size() * card_size.x + (ids.size() - 1) * GAP
 	var first: Button
 	for i in ids.size():
-		var b := _make_card(ids[i], Vector2((1280 - total) / 2 + i * (CARD_SIZE.x + GAP), 120))
+		var b := _make_card(ids[i], Vector2((1280 - total) / 2 + i * (card_size.x + GAP), 120))
 		if i == 0:
 			first = b
 	first.grab_focus()
@@ -45,7 +50,7 @@ func _make_card(id: String, pos: Vector2) -> Button:
 	var d: Dictionary = Heroes.LIST[id]
 	var panel := Panel.new()
 	panel.position = pos
-	panel.size = CARD_SIZE
+	panel.size = card_size
 	var normal := _box(Color(0.1, 0.09, 0.16, 0.92), Color(0.45, 0.45, 0.6))
 	var lit := _box(Color(0.14, 0.13, 0.24, 0.96), GOLD)
 	panel.add_theme_stylebox_override("panel", normal)
@@ -53,21 +58,21 @@ func _make_card(id: String, pos: Vector2) -> Button:
 	# Piso y sombra bajo el personaje
 	var floor_shadow := ColorRect.new()
 	floor_shadow.color = Color(0, 0, 0, 0.35)
-	floor_shadow.position = Vector2(CARD_SIZE.x / 2 - 70, 246)
+	floor_shadow.position = Vector2(card_size.x / 2 - 70, 246)
 	floor_shadow.size = Vector2(140, 10)
 	panel.add_child(floor_shadow)
 	var view := FighterView.new()
 	panel.add_child(view)
-	view.setup(d, Vector2(CARD_SIZE.x / 2, 252))
-	_label(panel, d.name, Rect2(10, 262, CARD_SIZE.x - 20, 40), 28 if d.name.length() < 14 else 23)
-	_label(panel, d.title, Rect2(10, 300, CARD_SIZE.x - 20, 28), 19).modulate = GOLD
+	view.setup(d, Vector2(card_size.x / 2, 252))
+	_label(panel, d.name, Rect2(10, 262, card_size.x - 20, 40), 28 if d.name.length() < 14 else 23)
+	_label(panel, d.title, Rect2(10, 300, card_size.x - 20, 28), 19).modulate = GOLD
 	_label(panel, "Vida %d    Ataque %d\nMagia %d    Pociones %d" % [d.hp, d.attack, d.max_mp, d.potions],
-		Rect2(10, 334, CARD_SIZE.x - 20, 56), 19)
-	var ability := _label(panel, d.ability, Rect2(22, 400, CARD_SIZE.x - 44, 84), 17, true)
+		Rect2(10, 334, card_size.x - 20, 56), 19)
+	var ability := _label(panel, d.ability, Rect2(16, 398, card_size.x - 32, 90), 16, true)
 	ability.modulate = Color(0.85, 0.9, 1)
 	var b := Button.new()
 	b.text = "Elegir"
-	b.position = Vector2(CARD_SIZE.x / 2 - 100, 494)
+	b.position = Vector2(card_size.x / 2 - 100, 494)
 	b.size = Vector2(200, 50)
 	b.add_theme_font_size_override("font_size", 22)
 	var c := Color(0.16, 0.48, 0.3)

@@ -6,26 +6,29 @@ const POTION_HEAL := 40
 
 @onready var ui = $UI
 
-var hero := Combatant.new("Gunnar", 100, 14)
+var hero := GameState.hero
 var enemy: Combatant
 var deck := Deck.new()
-var potions := 2
+var potions := GameState.potions
 var pause := 0.6  ## Segundos entre acciones. Más bajo = combate más rápido.
 
 func _ready() -> void:
 	_run_game()
 
 func _run_game() -> void:
-	for i in Enemies.LIST.size():
-		var won: bool = await _fight(Enemies.LIST[i])
-		if not won:
-			await ui.show_end("Derrota", "Caíste ante: %s" % enemy.name)
-			get_tree().reload_current_scene()
-			return
-		if i < Enemies.LIST.size() - 1:
-			_apply_reward(await ui.choose_reward())
-	await ui.show_end("¡Victoria!", "Venciste al Dragón")
-	get_tree().reload_current_scene()
+	var foe := GameState.current_foe
+	var won: bool = await _fight(Enemies.LIST[foe])
+	GameState.potions = potions
+	if not won:
+		await ui.show_end("Derrota", "Caíste ante: %s. Despiertas en la aldea." % enemy.name, "Continuar")
+		GameState.respawn()
+	elif foe == Enemies.LIST.size() - 1:
+		await ui.show_end("¡Victoria!", "Venciste al Dragón", "Jugar otra vez")
+		GameState.new_game()
+	else:
+		GameState.defeated[foe] = true
+		_apply_reward(await ui.choose_reward())
+	get_tree().change_scene_to_file("res://scenes/world.tscn")
 
 func _fight(data: Dictionary) -> bool:
 	enemy = Combatant.new(data.name, data.hp, data.attack)

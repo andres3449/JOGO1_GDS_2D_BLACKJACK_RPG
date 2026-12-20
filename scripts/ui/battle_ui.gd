@@ -244,9 +244,9 @@ func die(is_hero: bool) -> void:
 func choose_reward() -> String:
 	return await _show_overlay("¡Combate ganado!", "Recuperas 50 de vida y toda la magia. Elige una mejora:", Spells.REWARDS)
 
-func show_end(title: String, text: String) -> void:
+func show_end(title: String, text: String, button: String) -> void:
 	play_music("victory", false) if title != "Derrota" else music.stop()
-	await _show_overlay(title, text, {"again": "Jugar otra vez"})
+	await _show_overlay(title, text, {"ok": button})
 
 func _show_overlay(title: String, text: String, options: Dictionary) -> String:
 	overlay = ColorRect.new()

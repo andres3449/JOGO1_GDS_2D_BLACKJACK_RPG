@@ -17,6 +17,10 @@ Usen todos la misma versión de Godot: abrir el proyecto con otra puede modifica
 
 | Para cambiar | Archivo |
 |---|---|
+| Mapa, personajes, diálogos y posición de enemigos | `scripts/data/world_map.gd` |
+| Dibujo del terreno | `scripts/world/terrain.gd` |
+| Caminar, entrar en combate | `scripts/world/` |
+| Lo que pasa del mapa al combate | `scripts/game_state.gd` |
 | Daño según la mano | `scripts/combat/damage.gd` |
 | Enemigos, vida, fondos, música | `scripts/data/enemies.gd` |
 | Costo de hechizos y lista de mejoras | `scripts/data/spells.gd` |
@@ -35,10 +39,11 @@ Usen todos la misma versión de Godot: abrir el proyecto con otra puede modifica
 
 ## Pruebas
 
-Reglas y simulación de balance (`godot` es el ejecutable de Godot):
+Reglas y balance, y que el mapa se pueda terminar (`godot` es el ejecutable de Godot):
 
 ```
 godot --headless --path . -s tests/test_rules.gd
+godot --headless --path . -s tests/test_world.gd
 ```
 
 ## Recursos

@@ -145,7 +145,7 @@ func play_music(id: String, loop := true) -> void:
 
 func setup_fight(hero: Combatant, enemy: Combatant, data: Dictionary) -> void:
 	background.texture = load("res://assets/backgrounds/%s.png" % data.background)
-	hero_view.setup(Enemies.HERO, HERO_FEET)
+	hero_view.setup(hero.look, HERO_FEET)
 	enemy_view.setup(data, ENEMY_FEET)
 	play_music(data.music)
 	clear_hands()
@@ -155,18 +155,23 @@ func setup_fight(hero: Combatant, enemy: Combatant, data: Dictionary) -> void:
 func say(text: String) -> void:
 	message.text = text
 
-func refresh(hero: Combatant, enemy: Combatant, hand: Hand, used: Dictionary, potions: int) -> void:
+## bust_chance: probabilidad de pasarse si pide (solo quien cuenta cartas; -1 = no mostrar).
+func refresh(hero: Combatant, enemy: Combatant, hand: Hand, used: Dictionary, potions: int, bust_chance := -1.0) -> void:
 	_fill_info(hero_info, hero)
 	_fill_info(enemy_info, enemy)
 	for id in Spells.LIST:
-		buttons[id].disabled = hero.mp < Spells.LIST[id].cost or used.has(id) or (id == "vision" and peek_box.visible)
+		var cost := Spells.cost(id, hero)
+		buttons[id].text = "%s\n%d MP" % [Spells.LIST[id].name, cost]
+		buttons[id].disabled = hero.mp < cost or used.has(id) or (id == "vision" and (peek_box.visible or hero.sees_next))
 	buttons.hit.disabled = false
 	buttons.stand.disabled = false
 	buttons.potion.text = "Poción\nquedan %d" % potions
 	buttons.potion.disabled = potions <= 0 or hero.hp == hero.max_hp
 	preview.text = ""
 	if hand:
-		preview.text = "Si te plantas:\n%d de daño (x%.2f)" % [Damage.amount(hero.attack, hand), Damage.multiplier(hand)]
+		preview.text = "Si te plantas:\n%d de daño (x%.2f)" % [Damage.amount_for(hero, hand), Damage.multiplier_for(hero, hand)]
+		if bust_chance >= 0.0:
+			preview.text += "\nSi pides: %d%% de pasarte" % roundi(bust_chance * 100)
 
 func _fill_info(info: Dictionary, who: Combatant) -> void:
 	info.name.text = "%s   ATQ %d" % [who.name, who.attack]
@@ -237,6 +242,15 @@ func play_attack(by_hero: bool, dmg: int, critical: bool) -> void:
 	t.parallel().tween_property(l, "modulate:a", 0.0, 0.8).set_ease(Tween.EASE_IN)
 	t.tween_callback(l.queue_free)
 	await get_tree().create_timer(0.5).timeout
+
+## El ataque no llega: el atacante embiste y el otro salta a un lado.
+func play_dodge(by_hero: bool) -> void:
+	var attacker := hero_view if by_hero else enemy_view
+	var target := enemy_view if by_hero else hero_view
+	attacker.lunge(1.0 if by_hero else -1.0)
+	await get_tree().create_timer(0.1).timeout
+	sfx.cardSlide1.play()
+	await target.hop(1.0 if by_hero else -1.0)
 
 func die(is_hero: bool) -> void:
 	await (hero_view if is_hero else enemy_view).die()

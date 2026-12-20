@@ -19,3 +19,17 @@ static func multiplier(hand: Hand, insured := false) -> float:
 
 static func amount(attack: int, hand: Hand, insured := false) -> int:
 	return roundi(attack * multiplier(hand, insured))
+
+static func is_critical(hand: Hand) -> bool:
+	return not hand.is_bust() and hand.total() >= 21
+
+## Con las habilidades del que ataca (por ahora, el bonus de 3 cartas).
+static func has_triple(attacker: Combatant, hand: Hand) -> bool:
+	return attacker.triple_bonus != 1.0 and hand.cards.size() == 3 and not hand.is_bust()
+
+static func multiplier_for(attacker: Combatant, hand: Hand, insured := false) -> float:
+	var m := multiplier(hand, insured)
+	return m * attacker.triple_bonus if has_triple(attacker, hand) else m
+
+static func amount_for(attacker: Combatant, hand: Hand, insured := false) -> int:
+	return roundi(attacker.attack * multiplier_for(attacker, hand, insured))

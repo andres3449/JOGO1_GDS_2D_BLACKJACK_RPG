@@ -18,7 +18,7 @@ var facing := "s"
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var sheet := preload("res://assets/world/Gunnar.png")
+	var sheet: Texture2D = load(GameState.hero.look.world)
 	var frames := SpriteFrames.new()
 	var i := 0
 	for d in DIRS:

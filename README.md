@@ -17,6 +17,9 @@ Usen todos la misma versión de Godot: abrir el proyecto con otra puede modifica
 
 | Para cambiar | Archivo |
 |---|---|
+| Personajes jugables y sus habilidades | `scripts/data/heroes.gd` |
+| Pantalla para elegir personaje | `scripts/ui/select_screen.gd` |
+| Dibujo de los personajes (se generan con Godot) | `tools/hero_sprites.gd` |
 | Mapa, personajes, diálogos y posición de enemigos | `scripts/data/world_map.gd` |
 | Dibujo del terreno | `scripts/world/terrain.gd` |
 | Caminar, entrar en combate | `scripts/world/` |

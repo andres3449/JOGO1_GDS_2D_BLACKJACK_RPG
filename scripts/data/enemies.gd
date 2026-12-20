@@ -2,11 +2,7 @@ class_name Enemies
 extends RefCounted
 ## Lista de combates, en orden. Agrega otro diccionario para sumar un enemigo.
 ## Animación: [x, y, ancho, alto, cuadros] dentro de la imagen.
-
-const HERO := {
-	"name": "Gunnar", "sprite": "Gunnar", "scale": 4.0, "flip": true,
-	"anims": {"stand": [0, 0, 45, 40, 4], "attack": [0, 120, 45, 40, 3], "dead": [180, 40, 45, 40, 1]},
-}
+## Los personajes jugables están en heroes.gd.
 
 const LIST := [
 	{"name": "Slime", "hp": 45, "attack": 11, "stand_at": 14, "background": "back1", "music": "battle",

@@ -22,6 +22,20 @@ func draw() -> Dictionary:
 		refill()
 	return cards.pop_back()
 
+## Probabilidad (0 a 1) de pasarse si la mano pide una carta más.
+func bust_chance(hand: Hand) -> float:
+	if cards.is_empty():
+		refill()
+	var busts := 0
+	for c in cards:
+		var test := Hand.new()
+		test.limit = hand.limit
+		test.cards = hand.cards.duplicate()
+		test.add(c)
+		if test.is_bust():
+			busts += 1
+	return float(busts) / cards.size()
+
 ## Mira la próxima carta sin sacarla.
 func peek() -> Dictionary:
 	if cards.is_empty():

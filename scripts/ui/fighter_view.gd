@@ -10,7 +10,7 @@ func setup(data: Dictionary, feet: Vector2) -> void:
 	for anim in data.anims:
 		var a: Array = data.anims[anim]
 		frames.add_animation(anim)
-		frames.set_animation_speed(anim, 6.0)
+		frames.set_animation_speed(anim, data.get("fps", {}).get(anim, 6.0))
 		frames.set_animation_loop(anim, anim == "stand")
 		for i in a[4]:
 			var tex := AtlasTexture.new()
@@ -40,10 +40,35 @@ func lunge(direction: float) -> void:
 	play("stand")
 
 func flash() -> void:
+	if sprite_frames.has_animation("hurt"):
+		play("hurt")
 	var t := create_tween()
 	for i in 3:
 		t.tween_property(self, "modulate", Color(1, 0.3, 0.3), 0.06)
 		t.tween_property(self, "modulate", Color.WHITE, 0.06)
+	t.tween_interval(0.15)
+	t.tween_callback(_end_hurt)
+
+func _end_hurt() -> void:
+	if animation == "hurt":
+		play("stand")
+
+## Salto para esquivar, hacia `direction` (1 derecha, -1 izquierda).
+func hop(direction: float) -> void:
+	var t := create_tween()
+	t.tween_property(self, "position", home + Vector2(60 * direction, -50), 0.15).set_ease(Tween.EASE_OUT)
+	t.tween_property(self, "position", home + Vector2(60 * direction, 0), 0.12).set_ease(Tween.EASE_IN)
+	t.tween_interval(0.25)
+	t.tween_property(self, "position", home, 0.2)
+	await t.finished
+
+## Para la pantalla de elección: hace su ataque sin moverse del lugar.
+func show_off() -> void:
+	if not sprite_frames.has_animation("attack") or animation == "attack":
+		return
+	play("attack")
+	await animation_finished
+	play("stand")
 
 func die() -> void:
 	if sprite_frames.has_animation("dead"):

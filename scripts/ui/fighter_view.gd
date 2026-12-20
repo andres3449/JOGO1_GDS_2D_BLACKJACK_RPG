@@ -64,6 +64,13 @@ func hop(direction: float) -> void:
 	t.tween_property(self, "position", home, 0.2)
 	await t.finished
 
+## Saltito en el lugar (al usar un consumible).
+func bounce() -> void:
+	var t := create_tween()
+	t.tween_property(self, "position", home + Vector2(0, -24), 0.12).set_ease(Tween.EASE_OUT)
+	t.tween_property(self, "position", home, 0.14).set_ease(Tween.EASE_IN)
+	await t.finished
+
 ## Para la pantalla de elección: hace su ataque sin moverse del lugar.
 func show_off() -> void:
 	if not sprite_frames.has_animation("attack") or animation == "attack":

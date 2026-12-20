@@ -6,4 +6,4 @@
 - Mapa: Puny World — https://opengameart.org/content/16x16-puny-world-tileset
 - Música del mapa: SNES RPG Overworld — https://opengameart.org/content/snes-rpg-overworld
 - Música de combate: https://opengameart.org/content/battle-theme-a , https://opengameart.org/content/battle-theme-b-for-rpg , https://opengameart.org/content/victory-theme-for-rpg
-- Leonardo, Cachanqui y Tung Tung Tung Sahur: pixel art original hecho con `tools/hero_sprites.gd` (Tung Tung Tung Sahur está inspirado en el meme de internet).
+- Leonardo, Cachanqui, Tung Tung Tung Sahur, Murciélago, Esqueleto, Ogro, Mímico, el cofre y los íconos de consumibles, runas y reliquias: pixel art original hecho con `tools/hero_sprites.gd` (Tung Tung Tung Sahur está inspirado en el meme de internet).

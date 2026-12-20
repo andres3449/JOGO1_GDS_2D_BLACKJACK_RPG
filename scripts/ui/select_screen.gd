@@ -3,7 +3,7 @@ extends Control
 ## Pasa el mouse sobre uno para verlo atacar.
 
 const MAX_CARD_WIDTH := 370.0
-const CARD_HEIGHT := 560.0
+const CARD_HEIGHT := 590.0
 const GAP := 24.0
 const GOLD := Color(1, 0.84, 0.4)
 
@@ -29,7 +29,7 @@ func _ready() -> void:
 	var total := ids.size() * card_size.x + (ids.size() - 1) * GAP
 	var first: Button
 	for i in ids.size():
-		var b := _make_card(ids[i], Vector2((1280 - total) / 2 + i * (card_size.x + GAP), 120))
+		var b := _make_card(ids[i], Vector2((1280 - total) / 2 + i * (card_size.x + GAP), 104))
 		if i == 0:
 			first = b
 	first.grab_focus()
@@ -66,13 +66,18 @@ func _make_card(id: String, pos: Vector2) -> Button:
 	view.setup(d, Vector2(card_size.x / 2, 252))
 	_label(panel, d.name, Rect2(10, 262, card_size.x - 20, 40), 28 if d.name.length() < 14 else 23)
 	_label(panel, d.title, Rect2(10, 300, card_size.x - 20, 28), 19).modulate = GOLD
-	_label(panel, "Vida %d    Ataque %d\nMagia %d    Pociones %d" % [d.hp, d.attack, d.max_mp, d.potions],
-		Rect2(10, 334, card_size.x - 20, 56), 19)
-	var ability := _label(panel, d.ability, Rect2(16, 398, card_size.x - 32, 90), 16, true)
+	_label(panel, "Vida %d    Ataque %d\nMagia %d    Monedas %d" % [d.hp, d.attack, d.max_mp, d.money],
+		Rect2(10, 330, card_size.x - 20, 56), 19)
+	var kit := []
+	for item in d.items:
+		kit.append(Items.LIST[item].name + (" x%d" % d.items[item] if d.items[item] > 1 else ""))
+	var kit_label := _label(panel, "Mochila: " + ", ".join(kit), Rect2(14, 388, card_size.x - 28, 44), 15, true)
+	kit_label.modulate = Color(0.75, 1, 0.8)
+	var ability := _label(panel, d.ability, Rect2(16, 436, card_size.x - 32, 84), 16, true)
 	ability.modulate = Color(0.85, 0.9, 1)
 	var b := Button.new()
 	b.text = "Elegir"
-	b.position = Vector2(card_size.x / 2 - 100, 494)
+	b.position = Vector2(card_size.x / 2 - 100, 526)
 	b.size = Vector2(200, 50)
 	b.add_theme_font_size_override("font_size", 22)
 	var c := Color(0.16, 0.48, 0.3)

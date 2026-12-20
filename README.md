@@ -18,8 +18,18 @@ Usen todos la misma versión de Godot: abrir el proyecto con otra puede modifica
 | Para cambiar | Archivo |
 |---|---|
 | Personajes jugables y sus habilidades | `scripts/data/heroes.gd` |
+| Consumibles: efecto, precio y color de su carta | `scripts/data/items.gd` (efecto en `battle.gd`, `_use_item`) |
+| Tiendas: dónde están y cuándo aparecen | `scripts/data/world_map.gd` (`SHOPS`) |
+| Reliquias (pasivas, toda la partida) | `scripts/data/relics.gd` |
+| Cartas especiales del mazo (fuego, hielo, oro, rayo) y runas | `scripts/data/enchants.gd` y `items.gd` |
+| Cofres, misiones de aldeanos, caminos que se ramifican | `scripts/data/world_map.gd` (`CHESTS`, `QUESTS`, `FOES` con `stage`) |
+| Casino de la aldea | `scripts/ui/casino.gd` |
+| Doblar la apuesta | `scripts/combat/battle.gd` (`double`) y `damage.gd` (`DOUBLE`) |
+| Efectos de pantalla (temblor, destellos, cámara lenta) | `scripts/ui/battle_ui.gd` (`shake`, `flash`, `burst`) |
+| Reglas propias de cada monstruo y monedas que deja | `scripts/data/enemies.gd` |
+| Choque (x1.5 / x0.5) y cálculo del daño | `scripts/combat/damage.gd` |
 | Pantalla para elegir personaje | `scripts/ui/select_screen.gd` |
-| Dibujo de los personajes (se generan con Godot) | `tools/hero_sprites.gd` |
+| Dibujo de personajes, monstruos nuevos, cofre e íconos (se generan con Godot) | `tools/hero_sprites.gd` |
 | Mapa, personajes, diálogos y posición de enemigos | `scripts/data/world_map.gd` |
 | Dibujo del terreno | `scripts/world/terrain.gd` |
 | Caminar, entrar en combate | `scripts/world/` |

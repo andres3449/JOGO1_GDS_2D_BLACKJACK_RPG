@@ -8,6 +8,7 @@ extends SceneTree
 ## Mapa: assets/world/<Nombre>.png, cuadros de 16x16, mismo orden que Gunnar.png:
 ##   fila 0 quieto (norte, este, sur, oeste); filas 1-4 caminar (2 cuadros) en ese orden.
 ## Todos miran a la derecha, hacia el enemigo.
+## Consumibles: assets/items/<id>.png, íconos de 16x16.
 
 const F := 48
 const OUTLINE := Color("1b1420")
@@ -25,6 +26,13 @@ func _init() -> void:
 	_world_sheet("Leonardo", _w_leonardo)
 	_world_sheet("Cachanqui", _w_cachanqui)
 	_world_sheet("Tung", _w_tung)
+	_item_icons()
+	_relic_icons()
+	_chest_sheet()
+	_battle_sheet("Bat", _bat, false)
+	_battle_sheet("Skeleton", _skeleton, false)
+	_battle_sheet("Ogre", _ogre, true)
+	_battle_sheet("Mimic", _mimic, false)
 	print("Sprites listos")
 	quit()
 
@@ -698,3 +706,489 @@ func _w_tung(dir: String, step: int) -> void:
 			rect(7, 5, 1, 3, GRAIN)
 			rect(2, 3, 2, 8, BAT)
 			rect(2, 9, 2, 2, STICK)
+
+# --- Íconos de consumibles (16x16) ---
+
+func _item_icons() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/items"))
+	for id in ["potion", "lupa", "trap", "shield", "elixir", "smoke", "joker", "shuffle", "rune_fire", "rune_ice", "rune_gold", "rune_bolt"]:
+		_new_frame(16)
+		call("_icon_" + id)
+		_outline()
+		cur.save_png(ProjectSettings.globalize_path("res://assets/items/%s.png" % id))
+
+func _icon_potion() -> void:
+	oval(8, 10, 4.5, 4.5, Color("d6354a"))
+	oval(8, 11.5, 3.5, 2.5, Color("a82536"))
+	rect(7, 3, 3, 3, Color("e8e2d8"))
+	rect(7, 2, 3, 1, Color("8a5a2f"))
+	p(6, 8, WHITE)
+	p(6, 9, Color("f08090"))
+
+func _icon_lupa() -> void:
+	line(Vector2i(10, 10), Vector2i(14, 14), Color("7c5029"), 2)
+	oval(6.5, 6.5, 5, 5, Color("3a3a46"))
+	oval(6.5, 6.5, 3.5, 3.5, Color("9fd3ff"))
+	p(5, 4, WHITE)
+	p(4, 5, WHITE)
+
+func _icon_trap() -> void:
+	rect(4, 1, 9, 13, WHITE)
+	rect(5, 2, 7, 11, Color("f3dede"))
+	rect(7, 3, 3, 6, Color("c0392b"))
+	rect(7, 10, 3, 2, Color("c0392b"))
+
+func _icon_shield() -> void:
+	rect(3, 2, 11, 7, Color("3d6fd1"))
+	tri(Vector2(3, 8), Vector2(13, 8), Vector2(8, 15), Color("3d6fd1"))
+	rect(8, 2, 6, 7, Color("2f58ab"))
+	tri(Vector2(8, 8), Vector2(13, 8), Vector2(8, 15), Color("2f58ab"))
+	rect(7, 4, 3, 7, Color("f2c94c"))
+	rect(5, 6, 7, 2, Color("f2c94c"))
+
+func _icon_elixir() -> void:
+	tri(Vector2(2, 14), Vector2(14, 14), Vector2(8, 4), Color("4aa3ff"))
+	rect(7, 1, 3, 5, Color("cfe6ff"))
+	rect(3, 11, 11, 3, Color("2f6fd6"))
+	p(6, 10, WHITE)
+	p(9, 8, WHITE)
+	p(10, 12, Color("9fd3ff"))
+
+func _icon_smoke() -> void:
+	oval(7, 10, 5, 5, Color("2c2c34"))
+	p(5, 8, Color("6b6b78"))
+	p(5, 9, Color("6b6b78"))
+	line(Vector2i(10, 6), Vector2i(12, 3), Color("8a5a2f"))
+	p(13, 2, SPARK)
+	p(14, 1, Color("ff9a3c"))
+	p(12, 1, SPARK)
+
+func _icon_joker() -> void:
+	rect(3, 1, 10, 14, Color("f5eefa"))
+	var star := Color("f2c94c")
+	tri(Vector2(8, 3), Vector2(5, 11), Vector2(11, 11), star)
+	tri(Vector2(4, 6), Vector2(12, 6), Vector2(8, 13), star)
+	p(8, 7, Color("8a3fa8"))
+	p(8, 8, Color("8a3fa8"))
+
+func _icon_shuffle() -> void:
+	rect(2, 4, 7, 10, Color("3a62b8"))
+	rect(7, 2, 7, 10, WHITE)
+	rect(9, 5, 3, 3, Color("c0392b"))
+	line(Vector2i(3, 2), Vector2i(6, 1), Color("3fbf6a"))
+	p(6, 0, Color("3fbf6a"))
+	line(Vector2i(10, 14), Vector2i(13, 13), Color("3fbf6a"))
+	p(13, 14, Color("3fbf6a"))
+
+# --- Runas (consumibles que encantan cartas) ---
+
+func _rune_stone() -> void:
+	oval(8, 8, 6.5, 7, Color("6b6f7a"))
+	oval(8, 8, 5, 5.5, Color("858a96"))
+	p(4, 4, Color("a3a8b3"))
+
+func _icon_rune_fire() -> void:
+	_rune_stone()
+	tri(Vector2(8, 2), Vector2(4, 12), Vector2(12, 12), Color("ff6a2a"))
+	tri(Vector2(8, 6), Vector2(6, 12), Vector2(10, 12), Color("ffd34a"))
+
+func _icon_rune_ice() -> void:
+	_rune_stone()
+	var c := Color("bff0ff")
+	line(Vector2i(8, 3), Vector2i(8, 13), c)
+	line(Vector2i(4, 5), Vector2i(12, 11), c)
+	line(Vector2i(12, 5), Vector2i(4, 11), c)
+	p(8, 8, WHITE)
+
+func _icon_rune_gold() -> void:
+	_rune_stone()
+	oval(8, 8, 4, 4, Color("ffd34a"))
+	oval(8, 8, 2.5, 2.5, Color("e0a82a"))
+	p(7, 6, WHITE)
+
+func _icon_rune_bolt() -> void:
+	_rune_stone()
+	var c := Color("fff26a")
+	line(Vector2i(10, 2), Vector2i(6, 8), c, 2)
+	line(Vector2i(6, 8), Vector2i(10, 8), c, 2)
+	line(Vector2i(10, 8), Vector2i(6, 14), c, 2)
+
+# --- Reliquias (16x16) ---
+
+func _relic_icons() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/relics"))
+	for id in ["trebol", "escudo", "bolsa", "dado", "vampiro", "guante", "corazon", "reloj", "herradura", "ojo"]:
+		_new_frame(16)
+		call("_relic_" + id)
+		_outline()
+		cur.save_png(ProjectSettings.globalize_path("res://assets/relics/%s.png" % id))
+
+func _relic_trebol() -> void:
+	var g := Color("3fa34d")
+	line(Vector2i(8, 9), Vector2i(10, 15), Color("2c7a37"), 2)
+	oval(8, 4.5, 3, 3, g)
+	oval(4.5, 8, 3, 3, g)
+	oval(11.5, 8, 3, 3, g)
+	oval(8, 8, 2, 2, Color("56c466"))
+	p(7, 3, Color("8fe39a"))
+
+func _relic_escudo() -> void:
+	oval(8, 8, 7, 7, Color("e0b23c"))
+	oval(8, 8, 5.5, 5.5, Color("3a62b8"))
+	oval(8, 8, 2, 2, Color("e0b23c"))
+	p(5, 5, Color("7d9be0"))
+
+func _relic_bolsa() -> void:
+	oval(8, 10, 6, 5, Color("9c6a3a"))
+	oval(8, 11, 4.5, 3.5, Color("b8814a"))
+	rect(6, 3, 5, 3, Color("9c6a3a"))
+	rect(6, 5, 5, 1, Color("5a3a1c"))
+	oval(8, 11, 2, 2, Color("ffd34a"))
+
+func _relic_dado() -> void:
+	rect(2, 2, 12, 12, Color("f0f0f5"))
+	rect(10, 2, 4, 12, Color("c8c8d4"))
+	rect(2, 11, 12, 3, Color("c8c8d4"))
+	var pip := Color("c0392b")
+	for c in [Vector2i(4, 4), Vector2i(7, 7), Vector2i(10, 10), Vector2i(10, 4), Vector2i(4, 10)]:
+		rect(c.x, c.y, 2, 2, pip)
+
+func _relic_vampiro() -> void:
+	tri(Vector2(2, 2), Vector2(7, 2), Vector2(4.5, 13), WHITE)
+	tri(Vector2(9, 2), Vector2(14, 2), Vector2(11.5, 13), WHITE)
+	rect(2, 1, 12, 2, Color("9c1f3a"))
+	oval(11.5, 14, 1.5, 1.5, Color("d62a4a"))
+
+func _relic_guante() -> void:
+	var m := Color("8a90a0")
+	rect(3, 6, 10, 7, m)
+	rect(3, 3, 2, 4, m)
+	rect(6, 2, 2, 5, m)
+	rect(9, 2, 2, 5, m)
+	rect(12, 4, 2, 4, m)
+	rect(4, 12, 8, 3, Color("5a5f6b"))
+	rect(4, 7, 8, 1, Color("b8bdc8"))
+
+func _relic_corazon() -> void:
+	var r := Color("d6354a")
+	oval(5, 6, 3.5, 3.5, r)
+	oval(11, 6, 3.5, 3.5, r)
+	tri(Vector2(1.5, 7), Vector2(14.5, 7), Vector2(8, 14), r)
+	p(4, 4, Color("ff9aa8"))
+	rect(7, 1, 2, 3, Color("7c5029"))
+
+func _relic_reloj() -> void:
+	var f := Color("b07a2a")
+	rect(3, 1, 10, 2, f)
+	rect(3, 13, 10, 2, f)
+	tri(Vector2(4, 3), Vector2(12, 3), Vector2(8, 8), Color("d8eef8"))
+	tri(Vector2(4, 13), Vector2(12, 13), Vector2(8, 8), Color("d8eef8"))
+	tri(Vector2(6, 4), Vector2(10, 4), Vector2(8, 7), Color("f2c94c"))
+	tri(Vector2(5, 13), Vector2(11, 13), Vector2(8, 10), Color("f2c94c"))
+
+func _relic_herradura() -> void:
+	oval(8, 7, 6, 6, Color("a0a7b4"))
+	oval(8, 7, 3, 3, Color(0, 0, 0, 0))
+	for y in range(7, 14):
+		for x in range(5, 12):
+			cur.set_pixel(x, y, Color(0, 0, 0, 0))
+	rect(2, 7, 3, 7, Color("a0a7b4"))
+	rect(11, 7, 3, 7, Color("a0a7b4"))
+	p(3, 9, Color("5a5f6b"))
+	p(12, 9, Color("5a5f6b"))
+	p(4, 3, WHITE)
+
+func _relic_ojo() -> void:
+	oval(8, 8, 7, 4.5, WHITE)
+	oval(8, 8, 3.5, 3.5, Color("6a3fb0"))
+	oval(8, 8, 1.5, 1.5, Color("1b1420"))
+	p(7, 6, WHITE)
+
+# --- Cofre del mapa (16x16: cerrado y abierto) ---
+
+func _chest_sheet() -> void:
+	var sheet := Image.create(32, 16, false, Image.FORMAT_RGBA8)
+	for open in 2:
+		_new_frame(16)
+		_chest(open == 1)
+		_outline()
+		sheet.blit_rect(cur, Rect2i(0, 0, 16, 16), Vector2i(open * 16, 0))
+	sheet.save_png(ProjectSettings.globalize_path("res://assets/world/Chest.png"))
+
+func _chest(open: bool) -> void:
+	var w := Color("a56f3d")
+	var wd := Color("7c5029")
+	var m := Color("e0b23c")
+	rect(2, 8, 12, 7, w)
+	rect(2, 13, 12, 2, wd)
+	if open:
+		rect(3, 0, 10, 4, wd)
+		rect(3, 0, 10, 1, m)
+		rect(4, 1, 8, 2, Color("3a2410"))
+		rect(2, 5, 12, 4, Color("3a2410"))
+		rect(3, 6, 10, 2, Color("ffd34a"))
+		p(4, 5, Color("fff3b0"))
+		p(7, 5, Color("ffe98a"))
+		p(10, 5, Color("fff3b0"))
+		p(6, 7, Color("e0a82a"))
+		p(11, 7, Color("e0a82a"))
+	else:
+		rect(2, 4, 12, 4, Color("c48c52"))
+		rect(2, 7, 12, 1, m)
+		rect(7, 6, 2, 4, m)
+		p(7, 8, Color("3a2410"))
+	rect(2, 8, 1, 7, m)
+	rect(13, 8, 1, 7, m)
+
+# --- Monstruos nuevos (48x48, miran a la derecha) ---
+
+const BAT_B := Color("4a2f6b")
+const BAT_L := Color("6d4a96")
+const BAT_W := Color("5c3d82")
+const BAT_WD := Color("3b2557")
+const RED_EYE := Color("ff3b3b")
+
+func _bat(anim: String, i: int) -> void:
+	if anim == "dead":
+		oval(24, 43, 7, 4, BAT_B)
+		tri(Vector2(17, 44), Vector2(6, 46), Vector2(18, 41), BAT_WD)
+		tri(Vector2(31, 44), Vector2(42, 46), Vector2(30, 41), BAT_WD)
+		line(Vector2i(25, 42), Vector2i(27, 44), WHITE)
+		line(Vector2i(27, 42), Vector2i(25, 44), WHITE)
+		return
+	var cx := 24
+	var cy: int = 22 + [0, -2, -3, -1][i % 4]
+	var flap: int = [-11, -3, 7, -3][i % 4]
+	if anim == "attack":
+		cx += [0, 5, 10, 4][i]
+		cy += [0, 3, 6, 2][i]
+		flap = [-11, 5, 8, -2][i]
+	elif anim == "hurt":
+		cx -= 3
+		flap = 3
+	for side in [-1, 1]:
+		var sx: int = cx + side * 5
+		var tip := Vector2(cx + side * 21, cy + flap)
+		var mid := Vector2(cx + side * 14, cy + 7 + flap / 2.0)
+		tri(Vector2(sx, cy - 3), tip, mid, BAT_W)
+		tri(Vector2(sx, cy + 2), mid, Vector2(cx + side * 8, cy + 8), BAT_WD)
+		tri(Vector2(sx, cy - 2), mid, Vector2(sx, cy + 3), BAT_WD)
+		line(Vector2i(sx, cy - 3), Vector2i(tip), Color("2a1840"))
+	oval(cx, cy, 6, 7, BAT_B)
+	oval(cx + 1, cy + 2, 4, 4, BAT_L)
+	tri(Vector2(cx - 5, cy - 4), Vector2(cx - 1, cy - 5), Vector2(cx - 4, cy - 12), BAT_B)
+	tri(Vector2(cx + 1, cy - 5), Vector2(cx + 5, cy - 4), Vector2(cx + 4, cy - 12), BAT_B)
+	p(cx - 3, cy - 8, Color("e88ab0"))
+	p(cx + 3, cy - 8, Color("e88ab0"))
+	if anim == "hurt":
+		line(Vector2i(cx, cy - 3), Vector2i(cx + 2, cy - 1), WHITE)
+		line(Vector2i(cx + 2, cy - 3), Vector2i(cx, cy - 1), WHITE)
+		p(cx + 4, cy - 2, WHITE)
+	else:
+		rect(cx + 1, cy - 3, 2, 2, RED_EYE)
+		rect(cx + 4, cy - 3, 2, 2, RED_EYE)
+	var mouth := 2 if anim == "attack" and i >= 1 and i <= 2 else 0
+	rect(cx + 1, cy + 1, 5, 1 + mouth, INSIDE)
+	p(cx + 2, cy + 2 + mouth, WHITE)
+	p(cx + 5, cy + 2 + mouth, WHITE)
+	rect(cx - 3, cy + 7, 2, 2, Color("2a1840"))
+	rect(cx + 2, cy + 7, 2, 2, Color("2a1840"))
+
+const BONE := Color("e8e4d4")
+const BONE_D := Color("b8b2a0")
+const STEEL := Color("c8d0de")
+const STEEL_D := Color("8a93a6")
+const GLOW := Color("6fe0ff")
+
+func _skeleton(anim: String, i: int) -> void:
+	if anim == "dead":
+		line(Vector2i(10, 45), Vector2i(20, 43), BONE, 2)
+		line(Vector2i(22, 46), Vector2i(32, 45), BONE, 2)
+		line(Vector2i(14, 41), Vector2i(19, 46), BONE_D, 2)
+		rect(26, 41, 8, 2, BONE_D)
+		oval(37, 41, 5, 5, BONE)
+		rect(36, 39, 2, 2, DARK)
+		rect(39, 39, 2, 2, DARK)
+		line(Vector2i(4, 46), Vector2i(16, 38), STEEL, 2)
+		return
+	dy = [0, 0, 1, 1][i] if anim == "stand" else 0
+	dx = -2 if anim == "hurt" else 0
+	var lean := 0
+	if anim == "attack":
+		lean = [-1, 1, 3, 1][i]
+	# Piernas y pelvis
+	line(Vector2i(21, 33), Vector2i(18, 45), BONE, 2)
+	line(Vector2i(26, 33), Vector2i(29, 45), BONE, 2)
+	rect(16, 45, 4, 2, BONE_D)
+	rect(28, 45, 4, 2, BONE_D)
+	rect(19 + lean / 2, 31, 10, 3, BONE_D)
+	# Columna y costillas
+	line(Vector2i(24 + lean, 19), Vector2i(24, 31), BONE, 2)
+	for r in 4:
+		var y := 21 + r * 2
+		line(Vector2i(19 + lean, y), Vector2i(29 + lean, y), BONE if r % 2 == 0 else BONE_D)
+	# Brazo de atrás
+	line(Vector2i(19 + lean, 21), Vector2i(16 + lean, 30), BONE_D, 2)
+	# Cráneo
+	var hx := 25 + lean
+	var hy := 12
+	oval(hx, hy, 6, 6, BONE)
+	rect(hx - 3, hy + 4, 7, 3, BONE)
+	for t in 3:
+		p(hx - 2 + t * 2, hy + 6, DARK)
+	if anim == "hurt":
+		rect(hx - 3, hy + 6, 7, 2, DARK)
+		line(Vector2i(hx, hy - 2), Vector2i(hx + 2, hy), DARK)
+		line(Vector2i(hx + 2, hy - 2), Vector2i(hx, hy), DARK)
+	else:
+		rect(hx, hy - 2, 2, 3, DARK)
+		rect(hx + 3, hy - 2, 2, 3, DARK)
+		p(hx, hy - 1, GLOW)
+		p(hx + 3, hy - 1, GLOW)
+	p(hx + 5, hy + 2, BONE_D)
+	# Brazo de adelante y espada
+	var shoulder := Vector2i(29 + lean, 21)
+	var hand := Vector2i(33, 28)
+	var tip := Vector2i(38, 10)
+	if anim == "attack":
+		hand = [Vector2i(30, 15), Vector2i(35, 19), Vector2i(36, 28), Vector2i(34, 26)][i]
+		tip = [Vector2i(22, 2), Vector2i(47, 12), Vector2i(47, 40), Vector2i(42, 14)][i]
+	elif anim == "hurt":
+		hand = Vector2i(31, 30)
+		tip = Vector2i(40, 38)
+	line(shoulder, hand, BONE, 2)
+	line(hand, tip, STEEL, 2)
+	var back := hand - (tip - hand) / 6
+	line(hand, back, Color("8a5a2f"), 2)
+	var dir := Vector2(tip - hand).normalized()
+	var guard := Vector2(-dir.y, dir.x) * 3
+	line(Vector2i(Vector2(hand) + guard), Vector2i(Vector2(hand) - guard), Color("d9a441"))
+	if anim == "attack" and (i == 1 or i == 2):
+		line(tip + Vector2i(-2, 2), tip + Vector2i(-6, 8), Color(1, 1, 1, 0.5))
+
+const OGRE := Color("7aa04a")
+const OGRE_D := Color("5a7d35")
+const OGRE_L := Color("98bd62")
+const CLOTH := Color("8a5a2f")
+const CLUB := Color("7c5029")
+const CLUB_L := Color("a56f3d")
+
+func _ogre(anim: String, i: int) -> void:
+	dy = [0, 1, 1, 0][i] if anim == "stand" else 0
+	dx = -2 if anim == "hurt" else 0
+	if anim == "attack":
+		dx = [-1, 0, 3, 1][i]
+	var hand := Vector2i(39, 33)
+	var club_top := Vector2i(44, 14)
+	if anim == "attack":
+		hand = [Vector2i(33, 14), Vector2i(37, 10), Vector2i(41, 30), Vector2i(39, 28)][i]
+		club_top = [Vector2i(22, 3), Vector2i(45, 3), Vector2i(46, 44), Vector2i(46, 18)][i]
+	elif anim == "hurt":
+		hand = Vector2i(37, 34)
+		club_top = Vector2i(45, 42)
+	# Brazo de atrás
+	oval(12, 26, 4, 8, OGRE_D)
+	oval(11, 34, 3, 3, OGRE_D)
+	# Piernas
+	rect(15, 37, 7, 9, OGRE_D)
+	rect(27, 37, 7, 9, OGRE_D)
+	rect(14, 45, 9, 2, Color("3e5a22"))
+	rect(26, 45, 10, 2, Color("3e5a22"))
+	# Panza
+	oval(24, 27, 13, 12, OGRE)
+	oval(26, 30, 8, 7, OGRE_L)
+	p(27, 31, OGRE_D)
+	rect(12, 34, 25, 5, CLOTH)
+	rect(12, 34, 25, 1, Color("a8743f"))
+	# Cabeza (adelante, a la derecha)
+	var hx := 28
+	var hy := 11
+	oval(hx, hy, 7, 7, OGRE)
+	rect(hx - 4, hy - 4, 11, 2, OGRE_D)
+	oval(hx - 6, hy, 2, 3, OGRE_D)
+	if anim == "hurt":
+		line(Vector2i(hx - 2, hy - 2), Vector2i(hx, hy - 1), DARK)
+		line(Vector2i(hx + 3, hy - 1), Vector2i(hx + 5, hy - 2), DARK)
+	else:
+		rect(hx - 2, hy - 2, 2, 2, Color("ffdd55"))
+		rect(hx + 3, hy - 2, 2, 2, Color("ffdd55"))
+		p(hx - 1, hy - 1, DARK)
+		p(hx + 4, hy - 1, DARK)
+	p(hx + 2, hy + 1, OGRE_D)
+	rect(hx - 2, hy + 4, 8, 1, DARK)
+	p(hx - 2, hy + 3, Color("f0ead0"))
+	p(hx + 5, hy + 3, Color("f0ead0"))
+	p(hx - 2, hy + 2, Color("f0ead0"))
+	p(hx + 5, hy + 2, Color("f0ead0"))
+	# Brazo de adelante y garrote
+	line(Vector2i(35, 21), hand, OGRE, 4)
+	line(hand, club_top, CLUB, 3)
+	var dir := Vector2(club_top - hand).normalized()
+	var head := Vector2(club_top) - dir * 3
+	oval(head.x, head.y, 4, 4, CLUB_L)
+	p(int(head.x) - 1, int(head.y) - 1, Color("c48c52"))
+	oval(hand.x, hand.y, 3, 3, OGRE)
+	if anim == "attack" and i == 2:
+		for k in 4:
+			p(40 + k * 2, 46 - k % 2, Color("d8c8a0"))
+
+const M_WOOD := Color("a56f3d")
+const M_WOOD_D := Color("7c5029")
+const M_METAL := Color("d9a441")
+const M_METAL_D := Color("a87a2a")
+
+func _mimic(anim: String, i: int) -> void:
+	var open := 4
+	match anim:
+		"stand": open = [3, 5, 6, 4][i]
+		"attack": open = [6, 14, 18, 10][i]
+		"hurt": open = 1
+		"dead": open = 0
+	dx = 0
+	if anim == "attack":
+		dx = [0, 3, 6, 2][i]
+	elif anim == "hurt":
+		dx = [-3, 2][i]
+	var top := 31
+	# Caja
+	rect(9, top, 30, 15, M_WOOD)
+	rect(9, top + 12, 30, 3, M_WOOD_D)
+	rect(9, top, 30, 2, M_METAL)
+	rect(22, top, 4, 15, M_METAL)
+	rect(9, top, 2, 15, M_METAL_D)
+	rect(37, top, 2, 15, M_METAL_D)
+	if anim == "dead":
+		rect(9, top - 8, 30, 8, M_WOOD)
+		rect(9, top - 1, 30, 1, M_METAL)
+		rect(22, top - 8, 4, 8, M_METAL)
+		line(Vector2i(30, top + 4), Vector2i(33, top + 7), DARK)
+		line(Vector2i(33, top + 4), Vector2i(30, top + 7), DARK)
+		oval(36, top + 1, 3, 1.5, TONGUE)
+		rect(38, top + 1, 2, 5, TONGUE)
+		return
+	# Boca abierta (bisagra atrás, a la izquierda)
+	var a := Vector2(9, top)
+	var b := Vector2(39, top - open)
+	tri(a, Vector2(39, top), b, INSIDE)
+	# Tapa
+	tri(Vector2(9, top - 8), Vector2(39, top - 8 - open), b, M_WOOD)
+	tri(Vector2(9, top - 8), b, a, M_WOOD)
+	line(Vector2i(9, top - 1), Vector2i(b) + Vector2i(0, -1), M_METAL)
+	line(Vector2i(22, top - 8 - open * 13 / 30), Vector2i(22, top - 1 - open * 13 / 30), M_METAL, 3)
+	# Dientes
+	for k in range(0, 9):
+		var x := 13 + k * 3
+		var lid_y := roundi(lerpf(a.y, b.y, (x - 9) / 30.0))
+		if open >= 3:
+			tri(Vector2(x - 1, lid_y), Vector2(x + 1, lid_y), Vector2(x, lid_y + 2), WHITE)
+			tri(Vector2(x - 1, top), Vector2(x + 1, top), Vector2(x, top - 2), WHITE)
+	# Ojos y lengua
+	if open >= 4:
+		var ey := roundi(lerpf(a.y, b.y, 0.55)) + 3
+		rect(24, ey, 2, 2, Color("ffdd33"))
+		rect(30, ey - 1, 2, 2, Color("ffdd33"))
+	if open >= 5:
+		oval(36, top - 1, 4, 2, TONGUE)
+		rect(39, top - 1, 3, 3, TONGUE)
+		if anim == "attack" and i == 2:
+			rect(41, top - 2, 5, 3, TONGUE)

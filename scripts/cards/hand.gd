@@ -14,6 +14,8 @@ func total() -> int:
 	var aces := 0
 	for card in cards:
 		match card.rank:
+			"JOKER":  # Comodín: vale lo que eligió el jugador
+				sum += card.value
 			"A":
 				sum += 11
 				aces += 1

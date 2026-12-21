@@ -1,5 +1,6 @@
+class_name TitleScreen
 extends Control
-## Pantalla de inicio: título del juego y menú (Jugar, Instrucciones, Opciones, Salir).
+## Pantalla de inicio: título del juego y menú (Jugar, Instrucciones, Opciones, Créditos, Salir).
 ## Para cambiar el nombre del juego, edita TITLE y SUBTITLE.
 
 const TITLE := "Cartas y Espadas"
@@ -47,9 +48,10 @@ func _ready() -> void:
 	menu.add_theme_constant_override("separation", 16)
 	add_child(menu)
 	var defs := [["Jugar", Color(0.16, 0.48, 0.3), _play], ["Instrucciones", Color(0.2, 0.3, 0.55), _open_instructions],
-		["Opciones", Color(0.2, 0.3, 0.55), _open_options], ["Salir", Color(0.6, 0.22, 0.2), func(): get_tree().quit()]]
+		["Opciones", Color(0.2, 0.3, 0.55), _open_options], ["Créditos", Color(0.2, 0.3, 0.55), _open_credits],
+		["Salir", Color(0.6, 0.22, 0.2), func(): get_tree().quit()]]
 	for d in defs:
-		var b := _button(d[0], d[1], Vector2(300, 64), 26)
+		var b := _button(d[0], d[1], Vector2(300, 58), 26)
 		b.pressed.connect(d[2])
 		b.mouse_entered.connect(func(): b.grab_focus())
 		b.focus_entered.connect(_tick)
@@ -130,6 +132,14 @@ func _play() -> void:
 	t.tween_property(fade, "color:a", 1.0, 0.4)
 	await t.finished
 	get_tree().change_scene_to_file("res://scenes/select.tscn")
+
+func _open_credits() -> void:
+	menu.hide()
+	Ending.won = false
+	var t := create_tween()
+	t.tween_property(fade, "color:a", 1.0, 0.4)
+	await t.finished
+	get_tree().change_scene_to_file("res://scenes/ending.tscn")
 
 func _open_instructions() -> void:
 	menu.hide()

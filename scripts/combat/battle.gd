@@ -6,7 +6,7 @@ extends Node2D
 ##   2. Tu turno: pides, te plantas, doblas, lanzas hechizos o usas consumibles.
 ##   3. Turno del monstruo: da vuelta sus cartas y pide hasta su número.
 ##   4. Choque: el que saca más alto pega x1.5 y el otro x0.5.
-##   5. Atacas tú y, si sigue vivo, el monstruo.
+##   5. Ataca primero el que ganó el choque (en empate, tú) y, si sigue vivo, el otro.
 
 const NATURAL_CHANCE := 0.5          ## Blackjack natural: probabilidad de cada premio
 const NATURAL_GOLD := Vector2i(10, 25)
@@ -32,13 +32,20 @@ func _run_game() -> void:
 	var result: String = await _fight(data)
 	match result:
 		"lose":
-			await ui.show_end("Derrota", "Caíste ante: %s. Despiertas en la aldea." % enemy.name, "Continuar")
+			GameState.lives -= 1
+			if GameState.lives <= 0:
+				await ui.show_end("GAME OVER", "Caíste ante: %s y no te quedan vidas. Se acabó la partida." % enemy.name, "Volver al inicio")
+				GameState.new_game()
+				get_tree().change_scene_to_file("res://scenes/title.tscn")
+				return
+			var left := "Te queda 1 vida" if GameState.lives == 1 else "Te quedan %d vidas" % GameState.lives
+			await ui.show_end("Derrota", "Caíste ante: %s. Despiertas en la aldea. %s." % [enemy.name, left], "Continuar")
 			GameState.respawn()
 		"win":
 			if data.get("boss", false):
-				await ui.show_end("¡Victoria!", "Venciste al Dragón", "Jugar otra vez")
-				GameState.new_game()
-				get_tree().change_scene_to_file("res://scenes/select.tscn")
+				GameState.defeated[foe] = true
+				Ending.won = true
+				get_tree().change_scene_to_file("res://scenes/ending.tscn")
 				return
 			GameState.defeated[foe] = true
 			var gold: int = data.get("gold", 0)
@@ -105,14 +112,20 @@ func _round() -> String:
 	await _foe_turn()
 	var result := Damage.clash(hero_hand, foe_hand, enemy.wins_ties)
 	await ui.play_clash(hero_hand, foe_hand, result)
-	await _attack(hero, enemy, hero_hand, result, used)
-	if enemy.is_dead() and not await _revive():
-		await ui.die(false)
-		return "win"
-	await _attack(enemy, hero, foe_hand, -result, used)
-	if hero.is_dead():
-		await ui.die(true)
-		return "lose"
+	# El que gana el choque ataca primero; en empate, tú.
+	var turns := [[hero, enemy, hero_hand, result], [enemy, hero, foe_hand, -result]]
+	if result < 0:
+		turns.reverse()
+		ui.say("%s gana el choque: ataca primero" % enemy.name)
+		await _wait(0.9)
+	for t in turns:
+		await _attack(t[0], t[1], t[2], t[3], used)
+		if enemy.is_dead() and not await _revive():
+			await ui.die(false)
+			return "win"
+		if hero.is_dead():
+			await ui.die(true)
+			return "lose"
 	hero.gain_mp(hero.mp_regen)
 	return ""
 

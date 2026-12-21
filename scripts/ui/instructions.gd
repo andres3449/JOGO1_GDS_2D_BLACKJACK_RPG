@@ -32,8 +32,8 @@ const SLIDES := [
 			"El monstruo tiene una carta boca abajo y pide cartas hasta llegar a su número."]},
 	{"title": "El choque", "art": "clash",
 		"lines": ["Cuando los dos se plantan, se comparan las manos.",
-			"El que tiene más pega x1.5; el otro, solo x0.5.",
-			"Pasarse siempre pierde el choque. Si empatan, los dos pegan x1."]},
+			"El que tiene más ataca PRIMERO y pega x1.5; el otro, solo x0.5.",
+			"Pasarse siempre pierde el choque. Si empatan, atacas tú primero y los dos pegan x1."]},
 	{"title": "El cálculo del daño", "art": "chips",
 		"lines": ["Antes de cada golpe ves el cálculo, ficha por ficha.",
 			"Azul: el ataque.  Rojo: la mano.  Verde: ganaste el choque.",
@@ -54,7 +54,8 @@ const SLIDES := [
 		"lines": ["Camina con las flechas o WASD. Choca con un monstruo para pelear.",
 			"Cada monstruo vencido abre camino. Al este hay dos pasos por la montaña.",
 			"Busca cofres (algunos escondidos), tiendas, misiones (!) y el casino de la aldea.",
-			"La posadera te cura. Si pierdes, despiertas en la aldea sin perder nada."]},
+			"La posadera te cura. Tienes 3 vidas: si pierdes, despiertas en la aldea.",
+			"Si pierdes las 3 vidas, es GAME OVER. ¡Vence al Dragón para ganar!"]},
 ]
 
 var index := 0
@@ -281,7 +282,7 @@ func _art_world(art: Control) -> void:
 		["res://assets/world/Farmer.png", Rect2(32, 0, 16, 16), "Misiones (!)"],
 		["res://assets/world/punyworld.png", Rect2(256, 528, 16, 16), "Casino"],
 		["res://assets/world/lady.png", Rect2(32, 0, 16, 16), "Posadera"],
-		["res://assets/world/MiniSlime.png", Rect2(0, 0, 20, 20), "Monstruos"],
+		["res://assets/sprites/Slime.png", Rect2(6, 24, 36, 24), "Monstruos"],
 	]
 	for t in things:
 		var col := VBoxContainer.new()

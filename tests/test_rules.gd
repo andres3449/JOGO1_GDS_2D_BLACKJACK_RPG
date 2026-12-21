@@ -85,6 +85,11 @@ func _init() -> void:
 	GameState.new_game("leonardo")
 	check("dinero inicial", GameState.money, Heroes.LIST.leonardo.money)
 	check("kit inicial", GameState.items.get("lupa", 0), 2)
+	check("3 vidas al empezar", GameState.lives, 3)
+	GameState.lives = 1
+	GameState.new_game("leonardo")
+	check("partida nueva repone las vidas", GameState.lives, 3)
+	check("monstruos con dibujo nuevo", Enemies.LIST.all(func(e): return e.anims == Enemies.DRAWN), true)
 	check("una tienda por lugar", GameState.shops.size(), WorldMap.SHOPS.size())
 	for s in GameState.shops:
 		var ids := {}
@@ -206,9 +211,13 @@ func _simulate(id: String, stand: int) -> void:
 				while EnemyAI.wants_card(foe, theirs):
 					theirs.add(deck.draw())
 				var result := Damage.clash(mine, theirs, foe.wins_ties)
+				# Ataca primero el que gana el choque (en empate, el héroe).
+				if result < 0 and randf() >= hero.dodge:
+					hero.take_damage(Damage.breakdown(foe, theirs, -result).total)
+					if hero.is_dead(): break
 				foe.take_damage(Damage.breakdown(hero, mine, result).total)
 				if foe.is_dead(): break
-				if randf() >= hero.dodge:
+				if result >= 0 and randf() >= hero.dodge:
 					hero.take_damage(Damage.breakdown(foe, theirs, -result).total)
 				if hero.is_dead(): break
 			if hero.is_dead(): break

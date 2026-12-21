@@ -3,6 +3,7 @@ extends RefCounted
 ## Lo que se conserva al pasar del mapa al combate y viceversa.
 
 const DEFAULT_HERO := "leonardo"  ## Si se abre el mapa sin pasar por la elección
+const MAX_LIVES := 3                ## Vidas por partida: si pierdes las 3, se acaba el juego
 
 static var hero_id := DEFAULT_HERO
 static var hero: Combatant = Combatant.from_hero(Heroes.LIST[DEFAULT_HERO])
@@ -10,6 +11,7 @@ static var items := {}                 ## Mochila: id de consumible -> cantidad
 static var relics: Array[String] = []  ## Reliquias que tienes (relics.gd)
 static var enchants := {}              ## Cartas encantadas: "AHearts" -> "fire" (enchants.gd)
 static var money := 0
+static var lives := MAX_LIVES
 static var shops := []                 ## Por tienda: [{"id": consumible, "sold": bool, "relic": bool}, ...]
 static var defeated := {}              ## Índices de Enemies.LIST ya vencidos
 static var opened := {}                ## Cofres abiertos (posición en WorldMap.CHESTS)
@@ -29,6 +31,7 @@ static func new_game(id := hero_id) -> void:
 	relics = []
 	enchants = Enchants.random_start()
 	money = data.get("money", 0)
+	lives = MAX_LIVES
 	shops = []
 	var shop_relics := []
 	for s in WorldMap.SHOPS:
@@ -157,7 +160,8 @@ static func rest() -> void:
 	hero.hp = hero.max_hp
 	hero.mp = hero.max_mp
 
-## Tras perder: vuelves a la aldea curado, sin perder mejoras, objetos ni avance.
+## Tras perder un combate (si te quedan vidas): vuelves a la aldea curado,
+## sin perder mejoras, objetos ni avance.
 static func respawn() -> void:
 	rest()
 	player_cell = WorldMap.START

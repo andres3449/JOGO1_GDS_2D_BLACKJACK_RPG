@@ -265,7 +265,7 @@ func say(text: String) -> void:
 func refresh(hero: Combatant, enemy: Combatant, hand: Hand, used: Dictionary, bust_chance := -1.0, usable := {}, can_double := false) -> void:
 	_fill_info(hero_info, hero)
 	_fill_info(enemy_info, enemy)
-	hero_info.extra.text = "Monedas %d%s" % [GameState.money, "   Escudo puesto" if hero.shield else ""]
+	hero_info.extra.text = "Vidas %d/%d   Monedas %d%s" % [GameState.lives, GameState.MAX_LIVES, GameState.money, "   Escudo puesto" if hero.shield else ""]
 	enemy_info.extra.text = enemy.look.get("rule", "")
 	danger = clampf((0.35 - float(hero.hp) / hero.max_hp) / 0.35, 0.0, 1.0) if hero.hp > 0 else 1.0
 	_fill_relics()
@@ -884,7 +884,7 @@ func choose_joker() -> int:
 	return int(await _show_overlay("Comodín", "¿Cuánto quieres que valga?", options, 70))
 
 func show_end(title: String, text: String, button: String) -> void:
-	play_music("victory", false) if title != "Derrota" else music.stop()
+	play_music("victory", false) if title != "Derrota" and title != "GAME OVER" else music.stop()
 	await _show_overlay(title, text, {"ok": button})
 
 func _show_overlay(title: String, text: String, options: Dictionary, width := 260) -> String:

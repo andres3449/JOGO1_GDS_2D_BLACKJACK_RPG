@@ -53,11 +53,11 @@ const WORLD_SCALE := 0.42  ## Monstruos dibujados por nosotros (48x48) en el map
 ## de los guardianes de ese tramo (el camino se ramifica). -1 = opcional.
 ## "chest": se ve como un cofre hasta que lo tocas (el Mímico).
 const FOES := [
-	{"foe": 0, "stage": 0, "cell": Vector2i(22, 25), "sprite": "res://assets/world/MiniSlime.png", "region": Rect2(0, 0, 20, 20), "scale": 1.0},
-	{"foe": 1, "stage": 1, "cell": Vector2i(38, 16), "sprite": "res://assets/world/Golem.png", "region": Rect2(0, 0, 16, 32), "scale": 1.0},
+	{"foe": 0, "stage": 0, "cell": Vector2i(22, 25), "sprite": "res://assets/sprites/Slime.png", "region": Rect2(0, 0, 48, 48), "scale": WORLD_SCALE, "flip": true},
+	{"foe": 1, "stage": 1, "cell": Vector2i(38, 16), "sprite": "res://assets/sprites/Golem.png", "region": Rect2(0, 0, 48, 48), "scale": WORLD_SCALE, "flip": true},
 	{"foe": 5, "stage": 1, "cell": Vector2i(26, 16), "sprite": "res://assets/sprites/Skeleton.png", "region": Rect2(0, 0, 48, 48), "scale": WORLD_SCALE, "flip": true},
-	{"foe": 2, "stage": 2, "cell": Vector2i(18, 9), "sprite": "res://assets/world/Goblin.png", "region": Rect2(16, 80, 16, 16), "scale": 1.0},
-	{"foe": 3, "stage": 3, "cell": Vector2i(10, 7), "sprite": "res://assets/sprites/Dragon.png", "region": Rect2(0, 0, 116, 109), "scale": 0.36},
+	{"foe": 2, "stage": 2, "cell": Vector2i(18, 9), "sprite": "res://assets/sprites/Troll.png", "region": Rect2(0, 0, 48, 48), "scale": WORLD_SCALE, "flip": true},
+	{"foe": 3, "stage": 3, "cell": Vector2i(10, 7), "sprite": "res://assets/sprites/Dragon.png", "region": Rect2(0, 0, 48, 48), "scale": 0.6, "flip": true},
 	{"foe": 4, "stage": -1, "cell": Vector2i(37, 30), "sprite": "res://assets/sprites/Bat.png", "region": Rect2(0, 0, 48, 48), "scale": WORLD_SCALE, "flip": true},
 	{"foe": 6, "stage": -1, "cell": Vector2i(43, 7), "sprite": "res://assets/sprites/Ogre.png", "region": Rect2(0, 0, 48, 48), "scale": WORLD_SCALE, "flip": true},
 	{"foe": 7, "stage": -1, "cell": Vector2i(5, 11), "sprite": "res://assets/world/Chest.png", "region": Rect2(0, 0, 16, 16), "scale": 1.0, "chest": true},

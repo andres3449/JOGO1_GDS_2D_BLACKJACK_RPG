@@ -29,6 +29,10 @@ func _init() -> void:
 	_item_icons()
 	_relic_icons()
 	_chest_sheet()
+	_battle_sheet("Slime", _slime, false)
+	_battle_sheet("Golem", _golem, true)
+	_battle_sheet("Troll", _troll, true)
+	_battle_sheet("Dragon", _dragon, true)
 	_battle_sheet("Bat", _bat, false)
 	_battle_sheet("Skeleton", _skeleton, false)
 	_battle_sheet("Ogre", _ogre, true)
@@ -941,202 +945,443 @@ func _chest(open: bool) -> void:
 	rect(2, 8, 1, 7, m)
 	rect(13, 8, 1, 7, m)
 
-# --- Monstruos nuevos (48x48, miran a la derecha) ---
+# --- Monstruos (48x48, miran a la derecha) ---
+# Estilo caricatura, igual que los héroes: colores planos, una sola sombra,
+# ojos grandes con pupila y bocas simples.
 
-const BAT_B := Color("4a2f6b")
-const BAT_L := Color("6d4a96")
-const BAT_W := Color("5c3d82")
-const BAT_WD := Color("3b2557")
-const RED_EYE := Color("ff3b3b")
+const PUPIL := Color("141216")
+const GUM := Color("3a1810")
+
+## Dos ojos grandes. x: centro del ojo izquierdo; gap: distancia al derecho.
+## mood: open, angry, blink, hurt, x.
+func _eyes(x: int, y: int, mood: String, gap := 5) -> void:
+	for e in [x, x + gap]:
+		match mood:
+			"x":
+				line(Vector2i(e - 1, y - 1), Vector2i(e + 2, y + 2), DARK)
+				line(Vector2i(e + 2, y - 1), Vector2i(e - 1, y + 2), DARK)
+			"hurt":
+				line(Vector2i(e - 1, y - 1), Vector2i(e + 2, y + 1), DARK)
+				line(Vector2i(e + 2, y + 1), Vector2i(e - 1, y + 3), DARK)
+			"blink":
+				rect(e - 1, y + 1, 4, 1, DARK)
+			_:
+				oval(e + 0.5, y + 0.5, 2, 2, WHITE)
+				rect(e + 1, y, 2, 2, PUPIL)
+	if mood == "angry":
+		line(Vector2i(x - 2, y - 3), Vector2i(x + 2, y - 2), DARK)
+		line(Vector2i(x + gap - 1, y - 2), Vector2i(x + gap + 3, y - 3), DARK)
+
+## Boca: smile, flat, frown, open (gritando) u o (sorpresa). x: borde izquierdo.
+func _mouth(x: int, y: int, kind: String, w := 5) -> void:
+	match kind:
+		"smile":
+			rect(x + 1, y + 1, w - 2, 1, DARK)
+			p(x, y, DARK)
+			p(x + w - 1, y, DARK)
+		"frown":
+			rect(x + 1, y, w - 2, 1, DARK)
+			p(x, y + 1, DARK)
+			p(x + w - 1, y + 1, DARK)
+		"open":
+			rect(x, y, w, 3, GUM)
+			rect(x + 1, y, w - 2, 1, WHITE)
+		"o":
+			rect(x + w / 2 - 1, y, 3, 3, GUM)
+		_:
+			rect(x, y, w, 1, DARK)
+
+## Cara según la animación: enojado al atacar, dolido al recibir, X al morir
+## y un parpadeo en el último cuadro de quieto.
+func _mood(anim: String, i: int, calm := "open") -> String:
+	match anim:
+		"attack": return "angry"
+		"hurt": return "hurt"
+		"dead": return "x"
+	return "blink" if i == 3 else calm
+
+## Polvo o chispas de un golpe fuerte alrededor de `c`.
+func _bang(c: Vector2i) -> void:
+	for s in [Vector2i(0, -4), Vector2i(4, -2), Vector2i(4, 2), Vector2i(-4, -2)]:
+		line(c + s / 2, c + s, SPARK)
+	p(c.x, c.y, WHITE)
+
+# Slime: una gotita verde que salta.
+const SLIME := Color("6fd46b")
+const SLIME_D := Color("3f9a4f")
+const SLIME_L := Color("d4f8c4")
+
+func _slime(anim: String, i: int) -> void:
+	var cx := 24.0
+	var w := 14.0
+	var h := 18.0
+	var lift := 0
+	var mouth := "smile"
+	match anim:
+		"stand":
+			w = [14.0, 15.0, 14.0, 13.0][i]
+			h = [18.0, 17.0, 18.0, 19.0][i]
+		"attack":
+			cx += [0.0, 2.0, 8.0, 3.0][i]
+			lift = [0, 9, 3, 0][i]
+			w = [16.0, 12.0, 13.0, 15.0][i]
+			h = [15.0, 21.0, 20.0, 16.0][i]
+			mouth = "open" if i == 1 or i == 2 else "frown"
+		"hurt":
+			cx -= 2
+			w = 17.0
+			h = 14.0
+			mouth = "o"
+		"dead":
+			w = 18.0
+			h = 7.0
+			mouth = ""
+	var base := 46 - lift
+	oval(cx, base, w, h, SLIME_D, -99, base)
+	oval(cx - 1, base - 1, w - 1.5, h - 1.5, SLIME, -99, base - 1)
+	oval(cx - w * 0.45, base - h * 0.7, 2, 1.5, SLIME_L)
+	var ex := int(cx) - 1
+	var ey := base - int(h * 0.6)
+	_eyes(ex, ey, _mood(anim, i), 6)
+	if mouth != "":
+		_mouth(ex, ey + 5, mouth, 7)
+
+# Gólem: un bloque de piedra con musgo y un puño enorme.
+const STONE := Color("a7acb4")
+const STONE_D := Color("737a85")
+const STONE_L := Color("cfd3d8")
+const MOSS := Color("74b84e")
+
+func _golem(anim: String, i: int) -> void:
+	dy = [0, 1, 1, 0][i] if anim == "stand" else 0
+	dx = -2 if anim == "hurt" else 0
+	var hand := Vector2i(37, 35)
+	if anim == "attack":
+		dx = [-1, 0, 2, 1][i]
+		hand = [Vector2i(33, 27), Vector2i(30, 22), Vector2i(41, 27), Vector2i(39, 31)][i]
+	# Brazo y puño de atrás
+	rect(8, 22, 5, 10, STONE_D)
+	oval(10, 34, 4, 3.5, STONE_D)
+	# Piernas
+	rect(15, 38, 7, 8, STONE_D)
+	rect(26, 38, 7, 8, STONE_D)
+	# Cuerpo: un solo bloque, la cabeza es el mismo cuerpo
+	rect(12, 14, 24, 26, STONE_D)
+	rect(12, 14, 22, 24, STONE)
+	rect(14, 17, 4, 2, STONE_L)
+	line(Vector2i(15, 33), Vector2i(18, 30), STONE_D)
+	line(Vector2i(18, 30), Vector2i(20, 32), STONE_D)
+	line(Vector2i(31, 31), Vector2i(32, 34), STONE_D)
+	# Musgo arriba
+	rect(12, 12, 24, 3, MOSS)
+	for x in [14, 20, 21, 29]:
+		p(x, 15, MOSS)
+	p(21, 16, MOSS)
+	# Cara
+	_eyes(23, 22, _mood(anim, i), 6)
+	var mouth := "flat"
+	if anim == "hurt":
+		mouth = "o"
+	elif anim == "attack":
+		mouth = "open" if i == 2 else "frown"
+	_mouth(23, 29, mouth, 7)
+	# Brazo de adelante y puño
+	line(Vector2i(32, 24), hand, STONE_D, 4)
+	oval(hand.x, hand.y, 5, 4.5, STONE)
+	rect(hand.x - 2, hand.y - 3, 3, 1, STONE_L)
+	if anim == "attack" and i == 2:
+		_bang(hand + Vector2i(5, -1))
+
+# Trol: azulado, con cresta naranja, narizota y brazos largos.
+const TROLL := Color("6fb3c4")
+const TROLL_D := Color("4a8695")
+const TROLL_L := Color("a8dbe5")
+const T_HAIR := Color("f08a3c")
+const T_CLOTH := Color("8a5a2f")
+
+func _troll(anim: String, i: int) -> void:
+	dy = [0, 1, 1, 0][i] if anim == "stand" else 0
+	dx = -2 if anim == "hurt" else 0
+	var hand := Vector2i(36, 40)
+	if anim == "attack":
+		dx = [-1, 0, 2, 1][i]
+		hand = [Vector2i(33, 10), Vector2i(37, 6), Vector2i(41, 42), Vector2i(39, 40)][i]
+	elif anim == "hurt":
+		hand = Vector2i(34, 38)
+	# Brazo de atrás, largo hasta el suelo
+	line(Vector2i(13, 22), Vector2i(9, 38), TROLL_D, 3)
+	oval(9, 40, 3, 3, TROLL_D)
+	# Piernas cortas
+	rect(15, 39, 6, 6, TROLL_D)
+	rect(25, 39, 6, 6, TROLL_D)
+	rect(14, 45, 8, 2, TROLL_D)
+	rect(24, 45, 9, 2, TROLL_D)
+	# Panza
+	oval(22, 30, 11, 11, TROLL_D)
+	oval(21, 29, 10, 10, TROLL)
+	oval(23, 31, 5, 5, TROLL_L)
+	rect(11, 36, 22, 4, T_CLOTH)
+	# Cabeza
+	var hx := 26
+	var hy := 13
+	tri(Vector2(hx - 6, hy - 4), Vector2(hx - 4, hy - 13), Vector2(hx - 1, hy - 5), T_HAIR)
+	tri(Vector2(hx - 2, hy - 5), Vector2(hx + 2, hy - 14), Vector2(hx + 4, hy - 5), T_HAIR)
+	oval(hx, hy, 8, 7, TROLL)
+	tri(Vector2(hx - 7, hy - 2), Vector2(hx - 13, hy - 7), Vector2(hx - 6, hy + 2), TROLL)
+	_eyes(hx, hy - 3, _mood(anim, i), 5)
+	oval(hx + 8, hy + 2, 3, 2.5, TROLL_L)
+	p(hx + 9, hy + 3, TROLL_D)
+	var mouth := "frown"
+	if anim == "hurt":
+		mouth = "o"
+	elif anim == "attack" and (i == 1 or i == 2):
+		mouth = "open"
+	_mouth(hx - 2, hy + 4, mouth, 6)
+	if mouth == "frown":
+		p(hx - 2, hy + 3, WHITE)
+		p(hx + 3, hy + 3, WHITE)
+	# Brazo de adelante con puño
+	line(Vector2i(30, 22), hand, TROLL, 3)
+	oval(hand.x, hand.y, 4, 4, TROLL)
+	p(hand.x - 1, hand.y - 2, TROLL_L)
+	if anim == "attack" and i == 2:
+		_bang(hand + Vector2i(4, 0))
+
+# Dragón: gordito, rojo, con cuernos, alitas y fuego.
+const DRAGON := Color("e0503f")
+const DRAGON_D := Color("a8322b")
+const WING := Color("f28a6a")
+const BELLY := Color("f6d38c")
+const BELLY_D := Color("deb26a")
+const HORN := Color("f4ead0")
+const FIRE := Color("ff9a2e")
+
+func _dragon(anim: String, i: int) -> void:
+	dy = [0, -1, -1, 0][i] if anim == "stand" else 0
+	dx = -2 if anim == "hurt" else 0
+	var flap: int = [0, -3, -5, -2][i] if anim == "stand" else -4
+	var fire := 0
+	if anim == "attack":
+		dx = [-1, 0, 1, 0][i]
+		fire = [0, 1, 2, 0][i]
+	# Cola con punta
+	line(Vector2i(12, 40), Vector2i(5, 42), DRAGON_D, 3)
+	tri(Vector2(6, 38), Vector2(6, 46), Vector2(0, 41), DRAGON_D)
+	# Ala de atrás (se agita)
+	tri(Vector2(13, 26), Vector2(2, 8 + flap), Vector2(20, 19), DRAGON_D)
+	tri(Vector2(13, 26), Vector2(4, 10 + flap), Vector2(4, 24), WING)
+	tri(Vector2(13, 26), Vector2(4, 10 + flap), Vector2(18, 20), WING)
+	# Piernas
+	rect(12, 39, 7, 7, DRAGON_D)
+	rect(23, 39, 7, 7, DRAGON_D)
+	for x in [18, 29]:
+		p(x, 45, HORN)
+		p(x, 46, HORN)
+	# Cuerpo y panza
+	oval(20, 31, 11, 10, DRAGON)
+	oval(23, 33, 6, 7, BELLY)
+	for k in 3:
+		rect(19, 30 + k * 3, 9, 1, BELLY_D)
+	# Cuello y cabeza
+	rect(23, 17, 7, 11, DRAGON)
+	var hx := 28
+	var hy := 13
+	tri(Vector2(hx - 6, hy - 3), Vector2(hx - 10, hy - 12), Vector2(hx - 2, hy - 5), HORN)
+	tri(Vector2(hx - 1, hy - 5), Vector2(hx - 1, hy - 13), Vector2(hx + 3, hy - 5), HORN)
+	oval(hx, hy, 7, 6, DRAGON)
+	oval(hx + 7, hy + 3, 5, 3.5, DRAGON)
+	p(hx + 10, hy + 1, DRAGON_D)
+	_eyes(hx - 2, hy - 3, _mood(anim, i, "angry"), 5)
+	if fire > 0 or anim == "hurt":
+		rect(hx + 4, hy + 5, 8, 2, GUM)
+		p(hx + 5, hy + 5, WHITE)
+		p(hx + 10, hy + 5, WHITE)
+	else:
+		line(Vector2i(hx + 3, hy + 5), Vector2i(hx + 11, hy + 5), DARK)
+		p(hx + 9, hy + 6, WHITE)
+	# Bracito
+	line(Vector2i(27, 29), Vector2i(31, 32), DRAGON_D, 2)
+	# Fuego
+	if fire > 0:
+		var length := 4 + fire * 3
+		var fx := hx + 12 + length / 2
+		oval(fx, hy + 6, length / 2.0 + 1, 2 + fire, FIRE)
+		oval(fx + 1, hy + 6, length / 2.0 - 1, 1 + fire / 2.0, SPARK)
+
+# Murciélago: una bolita morada con orejas, alas y un colmillo.
+const BAT_B := Color("6d4a96")
+const BAT_L := Color("a283c9")
+const BAT_W := Color("4f3477")
 
 func _bat(anim: String, i: int) -> void:
-	if anim == "dead":
-		oval(24, 43, 7, 4, BAT_B)
-		tri(Vector2(17, 44), Vector2(6, 46), Vector2(18, 41), BAT_WD)
-		tri(Vector2(31, 44), Vector2(42, 46), Vector2(30, 41), BAT_WD)
-		line(Vector2i(25, 42), Vector2i(27, 44), WHITE)
-		line(Vector2i(27, 42), Vector2i(25, 44), WHITE)
-		return
 	var cx := 24
 	var cy: int = 22 + [0, -2, -3, -1][i % 4]
-	var flap: int = [-11, -3, 7, -3][i % 4]
-	if anim == "attack":
-		cx += [0, 5, 10, 4][i]
-		cy += [0, 3, 6, 2][i]
-		flap = [-11, 5, 8, -2][i]
-	elif anim == "hurt":
-		cx -= 3
-		flap = 3
+	var flap: int = [-10, -3, 6, -3][i % 4]
+	match anim:
+		"attack":
+			cx += [0, 5, 10, 4][i]
+			cy += [0, 3, 6, 2][i]
+			flap = [-10, 5, 8, -2][i]
+		"hurt":
+			cx -= 3
+			flap = 3
+		"dead":
+			cy = 41
+			flap = 5
 	for side in [-1, 1]:
-		var sx: int = cx + side * 5
-		var tip := Vector2(cx + side * 21, cy + flap)
-		var mid := Vector2(cx + side * 14, cy + 7 + flap / 2.0)
-		tri(Vector2(sx, cy - 3), tip, mid, BAT_W)
-		tri(Vector2(sx, cy + 2), mid, Vector2(cx + side * 8, cy + 8), BAT_WD)
-		tri(Vector2(sx, cy - 2), mid, Vector2(sx, cy + 3), BAT_WD)
-		line(Vector2i(sx, cy - 3), Vector2i(tip), Color("2a1840"))
-	oval(cx, cy, 6, 7, BAT_B)
-	oval(cx + 1, cy + 2, 4, 4, BAT_L)
+		var root := Vector2(cx + side * 4, cy - 3)
+		var tip := Vector2(cx + side * 20, cy - 3 + flap)
+		var low := Vector2(cx + side * 5, cy + 5)
+		tri(root, tip, low, BAT_W)
+		tri(tip, Vector2(cx + side * 13, cy + 5 + flap / 2), low, BAT_W)
+	oval(cx, cy, 7, 7, BAT_B)
+	oval(cx + 1, cy + 3, 4, 3, BAT_L)
 	tri(Vector2(cx - 5, cy - 4), Vector2(cx - 1, cy - 5), Vector2(cx - 4, cy - 12), BAT_B)
 	tri(Vector2(cx + 1, cy - 5), Vector2(cx + 5, cy - 4), Vector2(cx + 4, cy - 12), BAT_B)
-	p(cx - 3, cy - 8, Color("e88ab0"))
-	p(cx + 3, cy - 8, Color("e88ab0"))
-	if anim == "hurt":
-		line(Vector2i(cx, cy - 3), Vector2i(cx + 2, cy - 1), WHITE)
-		line(Vector2i(cx + 2, cy - 3), Vector2i(cx, cy - 1), WHITE)
-		p(cx + 4, cy - 2, WHITE)
+	_eyes(cx - 1, cy - 3, _mood(anim, i), 5)
+	if anim == "attack" and (i == 1 or i == 2):
+		_mouth(cx, cy + 2, "open", 5)
 	else:
-		rect(cx + 1, cy - 3, 2, 2, RED_EYE)
-		rect(cx + 4, cy - 3, 2, 2, RED_EYE)
-	var mouth := 2 if anim == "attack" and i >= 1 and i <= 2 else 0
-	rect(cx + 1, cy + 1, 5, 1 + mouth, INSIDE)
-	p(cx + 2, cy + 2 + mouth, WHITE)
-	p(cx + 5, cy + 2 + mouth, WHITE)
-	rect(cx - 3, cy + 7, 2, 2, Color("2a1840"))
-	rect(cx + 2, cy + 7, 2, 2, Color("2a1840"))
+		_mouth(cx, cy + 2, "o" if anim == "hurt" else "smile", 5)
+		p(cx + 3, cy + 4, WHITE)
+	if anim != "dead":
+		rect(cx - 3, cy + 7, 2, 2, BAT_W)
+		rect(cx + 2, cy + 7, 2, 2, BAT_W)
 
-const BONE := Color("e8e4d4")
-const BONE_D := Color("b8b2a0")
+# Esqueleto: calavera grande y cuerpito flaco, con espada.
+const BONE := Color("f0ecdc")
+const BONE_D := Color("bdb6a2")
 const STEEL := Color("c8d0de")
-const STEEL_D := Color("8a93a6")
 const GLOW := Color("6fe0ff")
+
+func _skull(hx: int, hy: int, mood: String, open: bool) -> void:
+	oval(hx, hy, 8, 7, BONE)
+	rect(hx - 4, hy + 4, 9, 4, BONE)
+	if open:
+		rect(hx - 3, hy + 6, 7, 2, DARK)
+	else:
+		for t in 4:
+			p(hx - 3 + t * 2, hy + 6, DARK)
+	for e in [hx - 1, hx + 5]:
+		match mood:
+			"x":
+				line(Vector2i(e - 1, hy - 2), Vector2i(e + 1, hy), DARK)
+				line(Vector2i(e + 1, hy - 2), Vector2i(e - 1, hy), DARK)
+			"hurt", "blink":
+				rect(e - 1, hy - 1, 3, 1, DARK)
+			_:
+				oval(e, hy - 1, 2, 2, DARK)
+				p(e, hy - 1, GLOW)
+	if mood == "angry":
+		line(Vector2i(hx - 4, hy - 4), Vector2i(hx, hy - 3), DARK)
+		line(Vector2i(hx + 3, hy - 3), Vector2i(hx + 7, hy - 4), DARK)
+	p(hx + 2, hy + 2, DARK)
 
 func _skeleton(anim: String, i: int) -> void:
 	if anim == "dead":
-		line(Vector2i(10, 45), Vector2i(20, 43), BONE, 2)
-		line(Vector2i(22, 46), Vector2i(32, 45), BONE, 2)
-		line(Vector2i(14, 41), Vector2i(19, 46), BONE_D, 2)
-		rect(26, 41, 8, 2, BONE_D)
-		oval(37, 41, 5, 5, BONE)
-		rect(36, 39, 2, 2, DARK)
-		rect(39, 39, 2, 2, DARK)
-		line(Vector2i(4, 46), Vector2i(16, 38), STEEL, 2)
+		line(Vector2i(10, 45), Vector2i(19, 43), BONE, 2)
+		line(Vector2i(21, 46), Vector2i(29, 45), BONE, 2)
+		rect(24, 41, 7, 2, BONE_D)
+		line(Vector2i(4, 46), Vector2i(15, 39), STEEL, 2)
+		_skull(37, 40, "x", false)
 		return
 	dy = [0, 0, 1, 1][i] if anim == "stand" else 0
 	dx = -2 if anim == "hurt" else 0
 	var lean := 0
 	if anim == "attack":
 		lean = [-1, 1, 3, 1][i]
-	# Piernas y pelvis
-	line(Vector2i(21, 33), Vector2i(18, 45), BONE, 2)
-	line(Vector2i(26, 33), Vector2i(29, 45), BONE, 2)
-	rect(16, 45, 4, 2, BONE_D)
-	rect(28, 45, 4, 2, BONE_D)
-	rect(19 + lean / 2, 31, 10, 3, BONE_D)
-	# Columna y costillas
-	line(Vector2i(24 + lean, 19), Vector2i(24, 31), BONE, 2)
-	for r in 4:
-		var y := 21 + r * 2
-		line(Vector2i(19 + lean, y), Vector2i(29 + lean, y), BONE if r % 2 == 0 else BONE_D)
+	# Piernas de palito
+	line(Vector2i(21, 34), Vector2i(19, 45), BONE, 2)
+	line(Vector2i(26, 34), Vector2i(28, 45), BONE, 2)
+	rect(17, 45, 4, 2, BONE)
+	rect(27, 45, 4, 2, BONE)
+	rect(19 + lean / 2, 32, 10, 3, BONE_D)
+	# Costillas
+	line(Vector2i(24 + lean, 21), Vector2i(24, 32), BONE_D, 2)
+	rect(19 + lean, 23, 11, 7, BONE)
+	rect(20 + lean, 25, 9, 1, BONE_D)
+	rect(20 + lean, 27, 9, 1, BONE_D)
 	# Brazo de atrás
-	line(Vector2i(19 + lean, 21), Vector2i(16 + lean, 30), BONE_D, 2)
-	# Cráneo
-	var hx := 25 + lean
-	var hy := 12
-	oval(hx, hy, 6, 6, BONE)
-	rect(hx - 3, hy + 4, 7, 3, BONE)
-	for t in 3:
-		p(hx - 2 + t * 2, hy + 6, DARK)
-	if anim == "hurt":
-		rect(hx - 3, hy + 6, 7, 2, DARK)
-		line(Vector2i(hx, hy - 2), Vector2i(hx + 2, hy), DARK)
-		line(Vector2i(hx + 2, hy - 2), Vector2i(hx, hy), DARK)
-	else:
-		rect(hx, hy - 2, 2, 3, DARK)
-		rect(hx + 3, hy - 2, 2, 3, DARK)
-		p(hx, hy - 1, GLOW)
-		p(hx + 3, hy - 1, GLOW)
-	p(hx + 5, hy + 2, BONE_D)
+	line(Vector2i(19 + lean, 23), Vector2i(16 + lean, 31), BONE_D, 2)
+	# Calavera
+	_skull(25 + lean, 12, _mood(anim, i), anim == "hurt" or (anim == "attack" and i == 2))
 	# Brazo de adelante y espada
-	var shoulder := Vector2i(29 + lean, 21)
-	var hand := Vector2i(33, 28)
-	var tip := Vector2i(38, 10)
+	var shoulder := Vector2i(29 + lean, 23)
+	var hand := Vector2i(33, 29)
+	var tip := Vector2i(38, 12)
 	if anim == "attack":
-		hand = [Vector2i(30, 15), Vector2i(35, 19), Vector2i(36, 28), Vector2i(34, 26)][i]
-		tip = [Vector2i(22, 2), Vector2i(47, 12), Vector2i(47, 40), Vector2i(42, 14)][i]
+		hand = [Vector2i(30, 16), Vector2i(35, 20), Vector2i(36, 29), Vector2i(34, 27)][i]
+		tip = [Vector2i(22, 3), Vector2i(47, 13), Vector2i(47, 40), Vector2i(42, 15)][i]
 	elif anim == "hurt":
-		hand = Vector2i(31, 30)
-		tip = Vector2i(40, 38)
+		hand = Vector2i(31, 31)
+		tip = Vector2i(40, 39)
 	line(shoulder, hand, BONE, 2)
 	line(hand, tip, STEEL, 2)
-	var back := hand - (tip - hand) / 6
-	line(hand, back, Color("8a5a2f"), 2)
+	line(hand, hand - (tip - hand) / 6, Color("8a5a2f"), 2)
 	var dir := Vector2(tip - hand).normalized()
 	var guard := Vector2(-dir.y, dir.x) * 3
 	line(Vector2i(Vector2(hand) + guard), Vector2i(Vector2(hand) - guard), Color("d9a441"))
-	if anim == "attack" and (i == 1 or i == 2):
-		line(tip + Vector2i(-2, 2), tip + Vector2i(-6, 8), Color(1, 1, 1, 0.5))
 
-const OGRE := Color("7aa04a")
-const OGRE_D := Color("5a7d35")
-const OGRE_L := Color("98bd62")
+# Ogro: cabezón verde con colmillos y garrote.
+const OGRE := Color("7fb04c")
+const OGRE_D := Color("5a8235")
+const OGRE_L := Color("a6d06c")
 const CLOTH := Color("8a5a2f")
 const CLUB := Color("7c5029")
 const CLUB_L := Color("a56f3d")
+const TUSK := Color("f4ead0")
 
 func _ogre(anim: String, i: int) -> void:
 	dy = [0, 1, 1, 0][i] if anim == "stand" else 0
 	dx = -2 if anim == "hurt" else 0
+	var hand := Vector2i(39, 34)
+	var club_top := Vector2i(44, 15)
 	if anim == "attack":
 		dx = [-1, 0, 3, 1][i]
-	var hand := Vector2i(39, 33)
-	var club_top := Vector2i(44, 14)
-	if anim == "attack":
-		hand = [Vector2i(33, 14), Vector2i(37, 10), Vector2i(41, 30), Vector2i(39, 28)][i]
-		club_top = [Vector2i(22, 3), Vector2i(45, 3), Vector2i(46, 44), Vector2i(46, 18)][i]
+		hand = [Vector2i(33, 15), Vector2i(37, 11), Vector2i(41, 31), Vector2i(39, 29)][i]
+		club_top = [Vector2i(22, 4), Vector2i(45, 3), Vector2i(46, 44), Vector2i(46, 19)][i]
 	elif anim == "hurt":
-		hand = Vector2i(37, 34)
-		club_top = Vector2i(45, 42)
+		hand = Vector2i(37, 35)
+		club_top = Vector2i(45, 43)
 	# Brazo de atrás
-	oval(12, 26, 4, 8, OGRE_D)
-	oval(11, 34, 3, 3, OGRE_D)
+	oval(11, 30, 4, 7, OGRE_D)
 	# Piernas
-	rect(15, 37, 7, 9, OGRE_D)
-	rect(27, 37, 7, 9, OGRE_D)
-	rect(14, 45, 9, 2, Color("3e5a22"))
-	rect(26, 45, 10, 2, Color("3e5a22"))
+	rect(16, 39, 7, 7, OGRE_D)
+	rect(27, 39, 7, 7, OGRE_D)
 	# Panza
-	oval(24, 27, 13, 12, OGRE)
-	oval(26, 30, 8, 7, OGRE_L)
-	p(27, 31, OGRE_D)
-	rect(12, 34, 25, 5, CLOTH)
-	rect(12, 34, 25, 1, Color("a8743f"))
-	# Cabeza (adelante, a la derecha)
-	var hx := 28
-	var hy := 11
-	oval(hx, hy, 7, 7, OGRE)
-	rect(hx - 4, hy - 4, 11, 2, OGRE_D)
-	oval(hx - 6, hy, 2, 3, OGRE_D)
+	oval(24, 32, 12, 9, OGRE)
+	oval(26, 34, 6, 5, OGRE_L)
+	rect(12, 37, 25, 4, CLOTH)
+	# Cabeza grande
+	var hx := 27
+	var hy := 15
+	oval(hx - 9, hy, 2, 3, OGRE_D)
+	oval(hx, hy, 9, 8, OGRE)
+	_eyes(hx - 2, hy - 3, _mood(anim, i), 6)
+	rect(hx + 1, hy + 1, 2, 2, OGRE_D)
+	var mouth := "frown"
 	if anim == "hurt":
-		line(Vector2i(hx - 2, hy - 2), Vector2i(hx, hy - 1), DARK)
-		line(Vector2i(hx + 3, hy - 1), Vector2i(hx + 5, hy - 2), DARK)
-	else:
-		rect(hx - 2, hy - 2, 2, 2, Color("ffdd55"))
-		rect(hx + 3, hy - 2, 2, 2, Color("ffdd55"))
-		p(hx - 1, hy - 1, DARK)
-		p(hx + 4, hy - 1, DARK)
-	p(hx + 2, hy + 1, OGRE_D)
-	rect(hx - 2, hy + 4, 8, 1, DARK)
-	p(hx - 2, hy + 3, Color("f0ead0"))
-	p(hx + 5, hy + 3, Color("f0ead0"))
-	p(hx - 2, hy + 2, Color("f0ead0"))
-	p(hx + 5, hy + 2, Color("f0ead0"))
+		mouth = "o"
+	elif anim == "attack" and (i == 1 or i == 2):
+		mouth = "open"
+	_mouth(hx - 3, hy + 5, mouth, 8)
+	if mouth == "frown":
+		rect(hx - 3, hy + 3, 1, 2, TUSK)
+		rect(hx + 4, hy + 3, 1, 2, TUSK)
 	# Brazo de adelante y garrote
-	line(Vector2i(35, 21), hand, OGRE, 4)
+	line(Vector2i(34, 25), hand, OGRE, 4)
 	line(hand, club_top, CLUB, 3)
 	var dir := Vector2(club_top - hand).normalized()
 	var head := Vector2(club_top) - dir * 3
 	oval(head.x, head.y, 4, 4, CLUB_L)
-	p(int(head.x) - 1, int(head.y) - 1, Color("c48c52"))
 	oval(hand.x, hand.y, 3, 3, OGRE)
 	if anim == "attack" and i == 2:
-		for k in 4:
-			p(40 + k * 2, 46 - k % 2, Color("d8c8a0"))
+		_bang(club_top + Vector2i(-2, 0))
 
-const M_WOOD := Color("a56f3d")
+# Mímico: un cofre con ojos y lengua.
+const M_WOOD := Color("b07a44")
 const M_WOOD_D := Color("7c5029")
-const M_METAL := Color("d9a441")
-const M_METAL_D := Color("a87a2a")
+const M_METAL := Color("e3b04a")
 
 func _mimic(anim: String, i: int) -> void:
 	var open := 4
@@ -1156,14 +1401,11 @@ func _mimic(anim: String, i: int) -> void:
 	rect(9, top + 12, 30, 3, M_WOOD_D)
 	rect(9, top, 30, 2, M_METAL)
 	rect(22, top, 4, 15, M_METAL)
-	rect(9, top, 2, 15, M_METAL_D)
-	rect(37, top, 2, 15, M_METAL_D)
 	if anim == "dead":
 		rect(9, top - 8, 30, 8, M_WOOD)
 		rect(9, top - 1, 30, 1, M_METAL)
 		rect(22, top - 8, 4, 8, M_METAL)
-		line(Vector2i(30, top + 4), Vector2i(33, top + 7), DARK)
-		line(Vector2i(33, top + 4), Vector2i(30, top + 7), DARK)
+		_eyes(29, top - 5, "x", 6)
 		oval(36, top + 1, 3, 1.5, TONGUE)
 		rect(38, top + 1, 2, 5, TONGUE)
 		return
@@ -1177,17 +1419,15 @@ func _mimic(anim: String, i: int) -> void:
 	line(Vector2i(9, top - 1), Vector2i(b) + Vector2i(0, -1), M_METAL)
 	line(Vector2i(22, top - 8 - open * 13 / 30), Vector2i(22, top - 1 - open * 13 / 30), M_METAL, 3)
 	# Dientes
-	for k in range(0, 9):
-		var x := 13 + k * 3
-		var lid_y := roundi(lerpf(a.y, b.y, (x - 9) / 30.0))
-		if open >= 3:
+	if open >= 3:
+		for k in range(0, 9):
+			var x := 13 + k * 3
+			var lid_y := roundi(lerpf(a.y, b.y, (x - 9) / 30.0))
 			tri(Vector2(x - 1, lid_y), Vector2(x + 1, lid_y), Vector2(x, lid_y + 2), WHITE)
 			tri(Vector2(x - 1, top), Vector2(x + 1, top), Vector2(x, top - 2), WHITE)
-	# Ojos y lengua
-	if open >= 4:
-		var ey := roundi(lerpf(a.y, b.y, 0.55)) + 3
-		rect(24, ey, 2, 2, Color("ffdd33"))
-		rect(30, ey - 1, 2, 2, Color("ffdd33"))
+	# Ojos en la tapa y lengua
+	var ex := 29
+	_eyes(ex, roundi(lerpf(a.y, b.y, (ex - 9) / 30.0)) - 5, _mood(anim, i, "angry"), 6)
 	if open >= 5:
 		oval(36, top - 1, 4, 2, TONGUE)
 		rect(39, top - 1, 3, 3, TONGUE)

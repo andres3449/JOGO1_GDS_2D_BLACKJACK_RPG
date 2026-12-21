@@ -198,8 +198,8 @@ func _refresh() -> void:
 	for id in GameState.items:
 		bag.append("%s x%d" % [Items.LIST[id].name, GameState.items[id]])
 	var relics := GameState.relics.map(func(id): return Relics.LIST[id].name)
-	status.text = "%s   Vida %d/%d   Magia %d/%d   Monedas %d\nMochila: %s\nReliquias: %s\nMoverse: flechas o WASD   Salir: Esc" % [
-		h.name, h.hp, h.max_hp, h.mp, h.max_mp, GameState.money, ", ".join(bag) if bag else "vacía",
+	status.text = "%s   Vidas %d/%d   Vida %d/%d   Magia %d/%d   Monedas %d\nMochila: %s\nReliquias: %s\nMoverse: flechas o WASD   Salir: Esc" % [
+		h.name, GameState.lives, GameState.MAX_LIVES, h.hp, h.max_hp, h.mp, h.max_mp, GameState.money, ", ".join(bag) if bag else "vacía",
 		", ".join(relics) if relics else "ninguna"]
 	var lines := []
 	for id in GameState.quests:

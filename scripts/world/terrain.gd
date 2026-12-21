@@ -17,6 +17,7 @@ const OBJECTS := {
 	"O": Vector2i(20, 4), "=": Vector2i(12, 32),
 	"1": Vector2i(17, 33), "2": Vector2i(15, 34), "3": Vector2i(18, 33), "4": Vector2i(16, 35),
 	"5": Vector2i(14, 37), "K": Vector2i(22, 33), "L": Vector2i(23, 33),
+	"C": Vector2i(16, 33), "7": Vector2i(14, 33), "S": Vector2i(18, 37),
 }
 
 var source := TileSetAtlasSource.new()

@@ -9,6 +9,10 @@ const LIST := {
 	"insure": {"name": "Seguro", "cost": 4, "info": "Si te pasas, pegas x1 en vez de x0"},
 }
 
+## Costo para quien lanza el hechizo (algunos personajes pagan menos).
+static func cost(id: String, caster: Combatant) -> int:
+	return maxi(1, LIST[id].cost - caster.spell_discount)
+
 ## Premios al ganar un combate.
 const REWARDS := {
 	"attack": "+4 de ataque",
